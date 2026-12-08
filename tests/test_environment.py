@@ -16,9 +16,10 @@ def test_mps_available_and_computes() -> None:
     assert torch.allclose((x @ torch.eye(64, device=device)).cpu(), x.cpu())
 
 
-def test_cpu_fallback_requires_opt_in() -> None:
+def test_cpu_fallback_requires_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
     if torch.backends.mps.is_available():
         pytest.skip("MPS present; fallback path not reachable")
+    monkeypatch.delenv("PHOTODATE_ALLOW_CPU", raising=False)
     with pytest.raises(RuntimeError, match="MPS"):
         get_device()
     assert get_device(allow_cpu=True).type == "cpu"
