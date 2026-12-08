@@ -28,6 +28,8 @@ EMBEDDINGS_DIR = DATA_DIR / "embeddings"  # CLIP features (.npy) keyed by photo 
 HUMAN_BASELINE_DIR = RESULTS_DIR / "human_baseline"  # Stage 2 human baseline outputs
 BASELINES_DIR = RESULTS_DIR / "baselines"  # Stage 3 baseline outputs
 STUDY_DIR = RESULTS_DIR / "finetune"  # Stage 4 fine-tuning study outputs
+ANALYSIS_DIR = RESULTS_DIR / "analysis"  # Stage 5 tables
+DATE_FLAGS_PATH = METADATA_DIR / "test_date_flags.csv"  # written years in test photos
 LOGS_DIR = DATA_DIR / "logs"  # long-running job logs
 
 

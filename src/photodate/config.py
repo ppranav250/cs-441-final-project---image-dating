@@ -299,3 +299,69 @@ class BaselinesConfig(_Strict):
 def load_baselines_config(path: Path | None = None) -> BaselinesConfig:
     """Load and validate ``configs/baselines.yaml`` (or an explicit path)."""
     return BaselinesConfig.model_validate(load_yaml(path or CONFIG_DIR / "baselines.yaml"))
+
+
+class ModelSourceConfig(_Strict):
+    """One model's test predictions: a CSV under ``results/`` and its column."""
+
+    path: str
+    column: str
+    label: str
+    id_column: str = "id"
+
+
+class CollectionsConfig(_Strict):
+    min_test_photos: int = Field(gt=0)
+    min_train_photos: int = Field(gt=0)
+
+
+class GalleryConfig(_Strict):
+    per_side: int = Field(gt=0)
+    rights_prefixes: tuple[str, ...]
+
+
+class OcrConfig(_Strict):
+    min_year: int
+    max_year: int
+    upscales: tuple[int, ...] = Field(min_length=1)
+    min_confidence: float = Field(ge=0, le=1)
+    match_tolerance_years: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _check(self) -> OcrConfig:
+        if self.min_year >= self.max_year:
+            raise ValueError("ocr.min_year must be below ocr.max_year")
+        if any(factor < 1 for factor in self.upscales):
+            raise ValueError(f"ocr.upscales must all be >= 1: {self.upscales}")
+        if len(set(self.upscales)) != len(self.upscales):
+            raise ValueError(f"ocr.upscales contains duplicates: {self.upscales}")
+        return self
+
+
+class AnalysisConfig(_Strict):
+    """``configs/analysis.yaml``: the Stage 5 results analysis."""
+
+    bootstrap: BootstrapConfig
+    models: dict[str, ModelSourceConfig]
+    grayscale: dict[str, str]
+    reference: str
+    comparisons: tuple[str, ...]
+    collections: CollectionsConfig
+    gallery: GalleryConfig
+    ocr: OcrConfig
+
+    @model_validator(mode="after")
+    def _check(self) -> AnalysisConfig:
+        named = {self.reference, *self.comparisons, *self.grayscale}
+        unknown = sorted(named - set(self.models))
+        if unknown:
+            raise ValueError(f"unknown model names: {unknown}")
+        if self.reference in self.comparisons:
+            raise ValueError("the reference model cannot be compared with itself")
+        return self
+
+
+@lru_cache(maxsize=4)
+def load_analysis_config(path: Path | None = None) -> AnalysisConfig:
+    """Load and validate ``configs/analysis.yaml`` (or an explicit path)."""
+    return AnalysisConfig.model_validate(load_yaml(path or CONFIG_DIR / "analysis.yaml"))

@@ -1,0 +1,91 @@
+# Stage 5 results analysis (notebooks/results.ipynb, scripts/10_ocr_dates.py).
+# Reads committed test predictions only: no model is evaluated on test again.
+
+bootstrap:
+  # Resampling over test photos, shared by the CIs and the paired tests.
+  n_resamples: 10000
+  level: 0.95
+  seed: 441
+
+# Test predictions: name -> CSV under results/, its prediction column, the id
+# column, and a display label. Grayscale variants score the same model on
+# grayscale copies of the test photos.
+models:
+  selected:
+    path: finetune/test_predictions/clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6.csv
+    column: pred_expected
+    label: "CLIP, last block, expected year (selected)"
+  selected_argmax:
+    path: finetune/test_predictions/clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6.csv
+    column: pred_argmax
+    label: "CLIP, last block, argmax decade"
+  regression:
+    path: finetune/test_predictions/clip_vitb32-regression-last_block-lr1e-04-hlr1e-03-f1-e6.csv
+    column: pred_regression
+    label: "CLIP, last block, regression"
+  head_only:
+    path: finetune/test_predictions/clip_vitb32-classification-frozen-lr0e00-hlr1e-02-f1-e6.csv
+    column: pred_expected
+    label: "CLIP, head only, expected year"
+  full_finetune:
+    path: finetune/test_predictions/clip_vitb32-classification-full-lr1e-05-hlr1e-04-f1-e6.csv
+    column: pred_expected
+    label: "CLIP, full, expected year"
+  gray_aug:
+    path: finetune/test_predictions/clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6-gray.csv
+    column: pred_expected
+    label: "CLIP, last block, expected year, grayscale aug."
+  resnet50:
+    path: finetune/test_predictions/resnet50-classification-full-lr3e-04-hlr3e-03-f1-e6.csv
+    column: pred_expected
+    label: "ResNet-50, full, expected year"
+  best_baseline:
+    # Lowest validation MAE among the Stage 3 baselines.
+    path: baselines/test_predictions.csv
+    column: pred_clip_logistic_expected
+    label: "CLIP + logistic, expected year (best baseline)"
+  median:
+    path: baselines/test_predictions.csv
+    column: pred_median
+    label: "Median train year"
+  human:
+    path: human_baseline/guesses.csv
+    column: guess_year
+    id_column: photo_id
+    label: "Human (100 photos)"
+
+# Grayscale-converted test photos: model name -> prediction column in the same CSV.
+grayscale:
+  selected: pred_expected_gray
+  full_finetune: pred_expected_gray
+  regression: pred_regression_gray
+  gray_aug: pred_expected_gray
+  resnet50: pred_expected_gray
+
+# Paired tests: reference model against each comparison, on the photos both
+# predicted; p-values are Holm-adjusted across this list.
+reference: selected
+comparisons: [full_finetune, regression, best_baseline, human]
+
+collections:
+  # LoC collections with at least this many test photos get their own row.
+  min_test_photos: 20
+  # Collection train-mean years (for the shortcut regression) need this many train photos.
+  min_train_photos: 20
+
+gallery:
+  per_side: 8  # best and worst predictions of the reference model
+  # Only photos free of attribution requirements are shown in the committed
+  # notebook; CC BY / BY-SA photos would need author credits we do not store.
+  rights_prefixes: ["Public domain", "No known restrictions"]
+
+ocr:
+  # A recognised number in [min_year, max_year] is a candidate written year.
+  min_year: 1850
+  max_year: 2005
+  # Images are upscaled before recognition; the 256 px copies are what the model sees.
+  # Union over scales because each scale misses some dates.
+  upscales: [1, 2, 4]
+  min_confidence: 0.3
+  # A confirmed written year "matches" the label when within this many years.
+  match_tolerance_years: 2
