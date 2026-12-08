@@ -1,0 +1,114 @@
+{
+  "backbone": {
+    "per_backbone": {
+      "clip_vitb32": {
+        "decoder": "expected",
+        "lr": 1e-05,
+        "val_mae": 11.148042629608025
+      },
+      "convnext_tiny": {
+        "decoder": "expected",
+        "lr": 0.0003,
+        "val_mae": 12.740199445334033
+      },
+      "resnet50": {
+        "decoder": "expected",
+        "lr": 0.0003,
+        "val_mae": 13.339116466639783
+      }
+    },
+    "selected": "clip_vitb32"
+  },
+  "depth": {
+    "options": {
+      "frozen": {
+        "head_lr": 0.01,
+        "lr": 0.0,
+        "val_mae": 11.56786616934
+      },
+      "full": {
+        "head_lr": 0.0001,
+        "lr": 1e-05,
+        "val_mae": 11.148042629608025
+      },
+      "last_block": {
+        "head_lr": 0.001,
+        "lr": 0.0001,
+        "val_mae": 10.75456407165145
+      }
+    },
+    "selected": "last_block"
+  },
+  "final_runs": [
+    {
+      "role": "selected",
+      "run_id": "clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6"
+    },
+    {
+      "role": "head",
+      "run_id": "clip_vitb32-regression-last_block-lr1e-04-hlr1e-03-f1-e6"
+    },
+    {
+      "role": "depth",
+      "run_id": "clip_vitb32-classification-frozen-lr0e00-hlr1e-02-f1-e6"
+    },
+    {
+      "role": "depth",
+      "run_id": "clip_vitb32-classification-full-lr1e-05-hlr1e-04-f1-e6"
+    },
+    {
+      "role": "grayscale",
+      "run_id": "clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6-gray"
+    },
+    {
+      "role": "learning_curve",
+      "run_id": "clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f0.1-e6"
+    },
+    {
+      "role": "learning_curve",
+      "run_id": "clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f0.25-e6"
+    },
+    {
+      "role": "learning_curve",
+      "run_id": "clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f0.5-e6"
+    },
+    {
+      "role": "backbone",
+      "run_id": "resnet50-classification-full-lr3e-04-hlr3e-03-f1-e6"
+    }
+  ],
+  "grayscale": {
+    "off_val_mae": 10.75456407165145,
+    "on_val_mae": 11.011698930014408,
+    "selected": false
+  },
+  "head": {
+    "options": {
+      "argmax": {
+        "lr": 1e-05,
+        "val_mae": 11.907291405662741
+      },
+      "expected": {
+        "lr": 1e-05,
+        "val_mae": 11.148042629608025
+      },
+      "regression": {
+        "lr": 1e-05,
+        "val_mae": 11.978475465060058
+      }
+    },
+    "selected": "expected"
+  },
+  "over_deadline": [],
+  "selected": {
+    "decoder": "expected",
+    "run_id": "clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f0.25-e4"
+  },
+  "skipped": [
+    {
+      "estimate_min": 171.2,
+      "phase": "final:backbone",
+      "run_id": "convnext_tiny-classification-full-lr3e-04-hlr3e-03-f1-e6"
+    }
+  ]
+}

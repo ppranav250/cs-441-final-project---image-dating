@@ -27,11 +27,11 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 
 ## Stage 4: Fine-tuning experiments
 - [x] Time one epoch per backbone and depth (`results/finetune/timing.json`)
-- [ ] Tune on a 25% decade-stratified subset, in priority order: backbone (with lr grid)
+- [x] Tune on a 25% decade-stratified subset, in priority order: backbone (with lr grid)
       -> regression vs classification vs expected year -> depth -> grayscale augmentation
-- [ ] Final runs on all of train: selected config, other head and depths (required),
+- [x] Final runs on all of train: selected config, other head and depths (required),
       then grayscale toggle, learning curve 10/25/50%, other backbones (as time allows)
-- [ ] Each final model evaluated on test once (colour and grayscale)
+- [x] Each final model evaluated on test once (colour and grayscale)
 - [ ] **STOP: owner reviews baselines and study results**
 
 ## Stage 5: Results notebook
@@ -57,3 +57,14 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
   as duplicates (~5 photos).
 - Risk for Stage 4: some decades lean on a few collections (e.g. 1950s
   architecture/fashion); watch for collection shortcuts in error analysis.
+
+### Stage 4
+- Study ran 02:14-08:12 within the 10-hour budget; all required comparisons ran.
+  ConvNeXt-T's final run was skipped for time (~171 min needed, 137 left).
+- Selected: CLIP ViT-B/32, expected year from decade probabilities, last block;
+  test MAE 8.9 [8.3, 9.4] vs 10.5 for the best baseline.
+- Depth ranking flips with data: last block won on the 25% subset, full
+  fine-tuning wins on all of train (val 8.37 vs 8.96; test 8.4).
+- Every model is 3-5 years worse on grayscale copies of the test photos; grayscale
+  augmentation narrows that (gray test MAE 10.1 vs 12.1) at ~0.2 years in colour.
+  Stage 5 should check how much colour/tone carries the prediction.

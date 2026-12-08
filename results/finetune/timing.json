@@ -1,0 +1,38 @@
+{
+  "clip_vitb32": {
+    "eval_ips": 821.530819618608,
+    "frozen": {
+      "train_ips": 879.6865429217639
+    },
+    "full": {
+      "train_ips": 217.81914724781518
+    },
+    "last_block": {
+      "train_ips": 744.4267589382234
+    }
+  },
+  "convnext_tiny": {
+    "eval_ips": 320.66243510196335,
+    "frozen": {
+      "train_ips": 344.769128826418
+    },
+    "full": {
+      "train_ips": 21.345916316244768
+    },
+    "last_block": {
+      "train_ips": 257.09187922108407
+    }
+  },
+  "resnet50": {
+    "eval_ips": 241.10526278414255,
+    "frozen": {
+      "train_ips": 252.38787381796175
+    },
+    "full": {
+      "train_ips": 42.0449395801247
+    },
+    "last_block": {
+      "train_ips": 203.333143857902
+    }
+  }
+}

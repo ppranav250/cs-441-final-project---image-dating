@@ -63,4 +63,36 @@ decade-stratified 100 of them. CI: 95% bootstrap over photos.
 | CLIP + KNN (k=5) | 11.6 [10.9, 12.2] | 60% | 38% |
 | Random forest, pixel statistics | 18.8 [17.9, 19.8] | 42% | 24% |
 
-Baselines: `results/baselines/`. Fine-tuned models: pending.
+Baselines: `results/baselines/`.
+
+### Fine-tuned models
+
+Each step was selected in order on a 25% decade-stratified subset of train (4 epochs);
+final models were then trained on all of train (6 epochs).
+
+| Step (val MAE, yr) | Options | Selected |
+|---|---|---|
+| Backbone (full fine-tuning) | CLIP ViT-B/32 11.1 · ConvNeXt-T 12.7 · ResNet-50 13.3 | CLIP |
+| Head | expected year 11.1 · argmax decade 11.9 · regression 12.0 | expected year |
+| Depth | last block 10.8 · full 11.1 · head only 11.6 | last block |
+| Grayscale augmentation | off 10.8 · on 11.0 | off |
+
+Final models (gray: test photos converted to grayscale):
+
+| Model | Val MAE | Test MAE [95% CI] | Within ±10 yr | Decade acc. | Test MAE, gray |
+|---|---|---|---|---|---|
+| **CLIP, last block, expected year (selected)** | 8.96 | 8.9 [8.3, 9.4] | 71% | 52% | 12.1 |
+| same, argmax decade | 9.60 | 9.9 [9.2, 10.6] | 68% | 55% | 13.7 |
+| CLIP, last block, regression | 9.93 | 9.6 [9.1, 10.2] | 65% | 40% | 13.0 |
+| CLIP, head only, expected year | 10.79 | 10.6 [10.0, 11.2] | 63% | 40% | 13.7 |
+| CLIP, full, expected year | 8.37 | 8.4 [7.9, 9.0] | 74% | 54% | 12.3 |
+| CLIP, last block, expected year, grayscale aug. | 9.25 | 9.0 [8.5, 9.6] | 71% | 50% | 10.1 |
+| ResNet-50, full, expected year | 10.17 | 9.9 [9.2, 10.5] | 67% | 50% | 14.2 |
+
+Learning curve (selected configuration), test MAE by share of train: 10% 11.4 · 25% 10.1 ·
+50% 9.6 · 100% 8.9.
+
+- On all of train, full fine-tuning beats last block on validation (8.37 vs 8.96):
+  the depth chosen on the subset does not carry over.
+- ConvNeXt-T final run skipped: it needed ~171 min with 137 min left in the 10-hour budget.
+- Runs, predictions and selections: `results/finetune/` (`summary.csv`, `decisions.json`).

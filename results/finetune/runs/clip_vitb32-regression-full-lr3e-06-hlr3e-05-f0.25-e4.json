@@ -1,0 +1,79 @@
+{
+  "best": {
+    "regression": {
+      "decade_acc": 0.29892257579554,
+      "epoch": 4,
+      "mae": 12.602677343603185,
+      "within10": 0.5384615384615384
+    }
+  },
+  "finished_at": "2026-12-08T11:51:37+00:00",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.42274273463657924,
+      "train_seconds": 43.870516875060275,
+      "val": {
+        "regression": {
+          "decade_acc": 0.24931094963668254,
+          "mae": 14.232313293288806,
+          "within10": 0.4778251064896016
+        }
+      },
+      "val_seconds": 4.350959917064756
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.28906585148402625,
+      "train_seconds": 43.2651456668973,
+      "val": {
+        "regression": {
+          "decade_acc": 0.2836381859183162,
+          "mae": 13.300553106060903,
+          "within10": 0.5056376847907793
+        }
+      },
+      "val_seconds": 4.317017709137872
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.24395157950265067,
+      "train_seconds": 43.359160375082865,
+      "val": {
+        "regression": {
+          "decade_acc": 0.29240791781508396,
+          "mae": 12.652519254748967,
+          "within10": 0.5344525181658732
+        }
+      },
+      "val_seconds": 4.317527750041336
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.22016326359340121,
+      "train_seconds": 43.3753506669309,
+      "val": {
+        "regression": {
+          "decade_acc": 0.29892257579554,
+          "mae": 12.602677343603185,
+          "within10": 0.5384615384615384
+        }
+      },
+      "val_seconds": 4.322252291021869
+    }
+  ],
+  "run_id": "clip_vitb32-regression-full-lr3e-06-hlr3e-05-f0.25-e4",
+  "seconds": 191.17793125123717,
+  "spec": {
+    "backbone": "clip_vitb32",
+    "depth": "full",
+    "epochs": 4,
+    "grayscale_aug": false,
+    "head": "regression",
+    "head_lr": 3.3333333333333335e-05,
+    "lr": 3.3333333333333337e-06,
+    "train_fraction": 0.25
+  },
+  "steps_per_epoch": 140,
+  "train_images": 8986
+}

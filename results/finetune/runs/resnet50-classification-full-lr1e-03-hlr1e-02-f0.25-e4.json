@@ -1,0 +1,105 @@
+{
+  "best": {
+    "argmax": {
+      "decade_acc": 0.38536707592082187,
+      "epoch": 4,
+      "mae": 15.809070408418943,
+      "within10": 0.5367075920821849
+    },
+    "expected": {
+      "decade_acc": 0.3157103482836382,
+      "epoch": 4,
+      "mae": 14.22291482740463,
+      "within10": 0.5342019543973942
+    }
+  },
+  "finished_at": "2026-12-08T09:14:57+00:00",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.226173618861607,
+      "train_seconds": 209.93991033406928,
+      "val": {
+        "argmax": {
+          "decade_acc": 0.23628163367577049,
+          "mae": 22.949636682535704,
+          "within10": 0.3690804309696818
+        },
+        "expected": {
+          "decade_acc": 0.16812828864946128,
+          "mae": 21.56176191964146,
+          "within10": 0.3134552743673265
+        }
+      },
+      "val_seconds": 16.142067208886147
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.0164289202008927,
+      "train_seconds": 209.90750929201022,
+      "val": {
+        "argmax": {
+          "decade_acc": 0.295665246805312,
+          "mae": 19.878476572287646,
+          "within10": 0.4495114006514658
+        },
+        "expected": {
+          "decade_acc": 0.2350288148333751,
+          "mae": 17.409526873698244,
+          "within10": 0.42971686294161865
+        }
+      },
+      "val_seconds": 17.107829208951443
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.7390859331403459,
+      "train_seconds": 204.81118716602214,
+      "val": {
+        "argmax": {
+          "decade_acc": 0.3743422701077424,
+          "mae": 16.202706088699575,
+          "within10": 0.527436732648459
+        },
+        "expected": {
+          "decade_acc": 0.28890002505637685,
+          "mae": 15.141494693627067,
+          "within10": 0.4991230268103232
+        }
+      },
+      "val_seconds": 16.235363292042166
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.4529426574707032,
+      "train_seconds": 207.29893683409318,
+      "val": {
+        "argmax": {
+          "decade_acc": 0.38536707592082187,
+          "mae": 15.809070408418943,
+          "within10": 0.5367075920821849
+        },
+        "expected": {
+          "decade_acc": 0.3157103482836382,
+          "mae": 14.22291482740463,
+          "within10": 0.5342019543973942
+        }
+      },
+      "val_seconds": 15.240926249884069
+    }
+  ],
+  "run_id": "resnet50-classification-full-lr1e-03-hlr1e-02-f0.25-e4",
+  "seconds": 896.6837295859586,
+  "spec": {
+    "backbone": "resnet50",
+    "depth": "full",
+    "epochs": 4,
+    "grayscale_aug": false,
+    "head": "classification",
+    "head_lr": 0.01,
+    "lr": 0.001,
+    "train_fraction": 0.25
+  },
+  "steps_per_epoch": 140,
+  "train_images": 8986
+}

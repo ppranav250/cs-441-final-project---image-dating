@@ -1,0 +1,79 @@
+{
+  "best": {
+    "regression": {
+      "decade_acc": 0.3157103482836382,
+      "epoch": 4,
+      "mae": 12.526901807142242,
+      "within10": 0.5617639689300927
+    }
+  },
+  "finished_at": "2026-12-08T11:44:58+00:00",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.4617701939174107,
+      "train_seconds": 43.517527709016576,
+      "val": {
+        "regression": {
+          "decade_acc": 0.24605362064645453,
+          "mae": 15.735562486297294,
+          "within10": 0.44976196441994487
+        }
+      },
+      "val_seconds": 4.305562833091244
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3551243918282645,
+      "train_seconds": 43.13412774982862,
+      "val": {
+        "regression": {
+          "decade_acc": 0.2538210974693059,
+          "mae": 15.175502730264189,
+          "within10": 0.4730643948884991
+        }
+      },
+      "val_seconds": 4.2813396248966455
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.26403544289725167,
+      "train_seconds": 43.1281492090784,
+      "val": {
+        "regression": {
+          "decade_acc": 0.2994237033324981,
+          "mae": 13.060822764305625,
+          "within10": 0.5412177399148084
+        }
+      },
+      "val_seconds": 4.265994125045836
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.19840008871895926,
+      "train_seconds": 43.17220516689122,
+      "val": {
+        "regression": {
+          "decade_acc": 0.3157103482836382,
+          "mae": 12.526901807142242,
+          "within10": 0.5617639689300927
+        }
+      },
+      "val_seconds": 4.276349708903581
+    }
+  ],
+  "run_id": "clip_vitb32-regression-full-lr3e-05-hlr3e-04-f0.25-e4",
+  "seconds": 190.08125612675212,
+  "spec": {
+    "backbone": "clip_vitb32",
+    "depth": "full",
+    "epochs": 4,
+    "grayscale_aug": false,
+    "head": "regression",
+    "head_lr": 0.00030000000000000003,
+    "lr": 3e-05,
+    "train_fraction": 0.25
+  },
+  "steps_per_epoch": 140,
+  "train_images": 8986
+}
