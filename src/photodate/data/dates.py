@@ -88,9 +88,11 @@ _APPROX_RE = re.compile(
     r"(\bca\.?(?=\s|\d)|\bcirca\b|\bc\.\s*(?=\d)|\bapprox(?:\.|imately)?\b|\babout\b"
     r"|\baround\b|\bprobably\b|\bpossibly\b|\?|~)"
 )
-# "1920s", "1920's", "192-", "192X", "19th century", "early 1900s"
+# "1920s", "1920's", "192-", "192X", "19th century", "early 1900s", and the
+# Russian decade form "1870-e gg." (Latin or Cyrillic e, or transliterated kh)
 _DECADE_RE = re.compile(
-    r"(?<!\d)1[5-9]\d0'?s\b|(?<!\d)1[5-9]\d[-_xu](?![\d])|\bcentury\b|\bdecade\b",
+    r"(?<!\d)1[5-9]\d0'?s\b|(?<!\d)1[5-9]\d[-_xu](?![\d])|\bcentury\b|\bdecade\b"
+    r"|(?<!\d)1[5-9]\d0-(?:e|\u0435|kh|\u0445)\b",
     re.IGNORECASE,
 )
 

@@ -29,6 +29,7 @@ CFG = LabelConfig(min_year=1860, max_year=1999, max_range_span=5)
         ("1923-1925", 1923, 1925),
         ("1923, printed 1950", 1923, 1950),
         ("1899-1901", 1899, 1901),
+        ("1920-early spring", 1920, 1920),
     ],
 )
 def test_parse_accepts(raw: str, start: int, end: int) -> None:
@@ -53,6 +54,9 @@ def test_parse_accepts(raw: str, start: int, end: int) -> None:
         ("192-", Rejection.DECADE_ONLY),
         ("192X", Rejection.DECADE_ONLY),
         ("19th century", Rejection.DECADE_ONLY),
+        ("1870-e gg.", Rejection.DECADE_ONLY),
+        ("1870-\u0435 \u0433\u0433.", Rejection.DECADE_ONLY),
+        ("1880-kh godov", Rejection.DECADE_ONLY),
         ("Spring", Rejection.NO_YEAR),
     ],
 )
