@@ -1,0 +1,53 @@
+# Stage 1 data configuration. Every value here is referenced by the pipeline;
+# changing one is a data decision and must be logged in README.md.
+
+seed: 441
+
+labels:
+  # Inclusive year bounds. 2000 is excluded so the label space is exactly 14
+  # decades (1860s-1990s); a lone "2000s" class with a single valid year would
+  # be degenerate for decade classification.
+  min_year: 1860
+  max_year: 1999
+  # A date range is accepted only when (end - start) <= this many years.
+  # The label is then the midpoint, e.g. 1920-1925 -> 1922.5.
+  max_range_span: 5
+
+images:
+  short_side: 256          # resize so the shorter edge is exactly this many px
+  min_source_short_side: 256  # never upscale; skip anything smaller
+  jpeg_quality: 92
+  max_aspect_ratio: 4.0    # skip panoramas / strips (long/short edge)
+
+download:
+  # Collection targets are per decade, so no single era (e.g. the 1930s-40s
+  # FSA/OWI boom) dominates the pool. Sources fill decades independently.
+  target_per_decade_per_source: 1500
+  http_timeout_s: 30
+  max_retries: 5
+  backoff_factor: 1.5
+
+sources:
+  loc:
+    # loc.gov JSON API. Published limits are ~20 req / 10 s for search
+    # endpoints; we stay well under that.
+    api_base: "https://www.loc.gov"
+    min_interval_s: 0.6
+  wikimedia:
+    api_base: "https://commons.wikimedia.org/w/api.php"
+    min_interval_s: 0.25
+    # Contact for the User-Agent header required by the Wikimedia robot
+    # policy. Overridable with PHOTODATE_CONTACT; never hard-code an email.
+    contact_url: "https://github.com/ppranav250/cs-441-final-project---image-dating"
+
+dedup:
+  clip_model: "ViT-B-32"
+  clip_pretrained: "openai"
+  cosine_threshold: 0.95
+  batch_size: 128
+
+split:
+  # Test set: up to this many photos per decade (fewer if the decade is small).
+  test_per_decade_max: 100
+  test_per_decade_min: 75
+  val_fraction: 0.10       # of what remains after test is drawn

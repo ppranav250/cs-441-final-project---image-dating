@@ -1,0 +1,41 @@
+# --- Large / regenerable artefacts (never commit) ---------------------------
+data/
+images/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+*.faiss
+*.index
+
+# --- Python / tooling --------------------------------------------------------
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Local configuration & secrets ------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Editors / OS ------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# --- Agent tooling local state ----------------------------------------------
+.claude/settings.local.json
+.gitnexus/

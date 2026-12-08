@@ -1,0 +1,110 @@
+"""Typed, validated access to the YAML configuration files in ``configs/``.
+
+Every tunable number used by the pipeline lives in a YAML file so that data
+decisions are reviewable in one place and diffable in git.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+
+from photodate.paths import CONFIG_DIR
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class LabelConfig(_Strict):
+    min_year: int = Field(ge=1800)
+    max_year: int = Field(le=2100)
+    max_range_span: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _check_bounds(self) -> LabelConfig:
+        if self.min_year >= self.max_year:
+            raise ValueError("labels.min_year must be < labels.max_year")
+        return self
+
+    @property
+    def decades(self) -> list[int]:
+        """All decade start years covered by the label range, ascending."""
+        first = self.min_year - self.min_year % 10
+        return list(range(first, self.max_year + 1, 10))
+
+
+class ImageConfig(_Strict):
+    short_side: int = Field(gt=0)
+    min_source_short_side: int = Field(gt=0)
+    jpeg_quality: int = Field(ge=50, le=100)
+    max_aspect_ratio: float = Field(ge=1.0)
+
+
+class DownloadConfig(_Strict):
+    target_per_decade_per_source: int = Field(gt=0)
+    http_timeout_s: float = Field(gt=0)
+    max_retries: int = Field(ge=0)
+    backoff_factor: float = Field(ge=0)
+
+
+class LocConfig(_Strict):
+    api_base: HttpUrl
+    min_interval_s: float = Field(ge=0)
+
+
+class WikimediaConfig(_Strict):
+    api_base: HttpUrl
+    min_interval_s: float = Field(ge=0)
+    contact_url: HttpUrl
+
+
+class SourcesConfig(_Strict):
+    loc: LocConfig
+    wikimedia: WikimediaConfig
+
+
+class DedupConfig(_Strict):
+    clip_model: str
+    clip_pretrained: str
+    cosine_threshold: float = Field(gt=0, le=1)
+    batch_size: int = Field(gt=0)
+
+
+class SplitConfig(_Strict):
+    test_per_decade_max: int = Field(gt=0)
+    test_per_decade_min: int = Field(gt=0)
+    val_fraction: float = Field(gt=0, lt=1)
+
+    @model_validator(mode="after")
+    def _check_bounds(self) -> SplitConfig:
+        if self.test_per_decade_min > self.test_per_decade_max:
+            raise ValueError("split.test_per_decade_min must be <= test_per_decade_max")
+        return self
+
+
+class DataConfig(_Strict):
+    seed: int
+    labels: LabelConfig
+    images: ImageConfig
+    download: DownloadConfig
+    sources: SourcesConfig
+    dedup: DedupConfig
+    split: SplitConfig
+
+
+def load_yaml(path: Path) -> dict[str, object]:
+    with path.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must contain a YAML mapping at the top level")
+    return data
+
+
+@lru_cache(maxsize=4)
+def load_data_config(path: Path | None = None) -> DataConfig:
+    """Load and validate ``configs/data.yaml`` (or an explicit path)."""
+    return DataConfig.model_validate(load_yaml(path or CONFIG_DIR / "data.yaml"))
