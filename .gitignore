@@ -1,7 +1,7 @@
 # --- Large / regenerable artefacts (never commit) ---------------------------
-data/
-images/
-checkpoints/
+/data/
+/images/
+/checkpoints/
 *.pt
 *.pth
 *.ckpt
