@@ -55,7 +55,7 @@ decade-stratified 100 of them. CI: 95% bootstrap over photos.
 
 | Model | MAE (yr) [95% CI] | Within ±10 yr | Decade acc. |
 |---|---|---|---|
-| Human (100 photos) | 21.4 [17.8, 25.4] | 36% | 25% |
+| Human (100 photos) | 21.4 [17.7, 25.3] | 36% | 25% |
 | Median train year | 34.6 [33.6, 35.7] | 15% | 7% |
 | CLIP + ridge | 13.1 [12.5, 13.7] | 51% | 28% |
 | CLIP + logistic (argmax decade) | 11.9 [11.2, 12.8] | 64% | 47% |
@@ -82,7 +82,7 @@ Final models (gray: test photos converted to grayscale):
 | Model | Val MAE | Test MAE [95% CI] | Within ±10 yr | Decade acc. | Test MAE, gray |
 |---|---|---|---|---|---|
 | **CLIP, last block, expected year (selected)** | 8.96 | 8.9 [8.3, 9.4] | 71% | 52% | 12.1 |
-| same, argmax decade | 9.60 | 9.9 [9.2, 10.6] | 68% | 55% | 13.7 |
+| same run, argmax decade (own best epoch) | 9.60 | 9.9 [9.2, 10.6] | 68% | 55% | 13.7 |
 | CLIP, last block, regression | 9.93 | 9.6 [9.1, 10.2] | 65% | 40% | 13.0 |
 | CLIP, head only, expected year | 10.79 | 10.6 [10.0, 11.2] | 63% | 40% | 13.7 |
 | CLIP, full, expected year | 8.37 | 8.4 [7.9, 9.0] | 74% | 54% | 12.3 |
@@ -112,17 +112,22 @@ across the four comparisons):
 | Best baseline (CLIP + logistic) | 1,400 | −1.69 [−2.18, −1.21] | < 0.001 | +7.4 pts [+4.9, +9.9] | < 0.001 |
 | Human | 100 | −13.2 [−17.5, −9.1] | < 0.001 | +37 pts [+24, +49] | < 0.001 |
 
-- **Source and archive.** Decade-adjusted, LoC photos are dated 2.3 years better than
-  expected and Commons photos 2.2 years worse. Within LoC, 6 of the 12 largest
-  archives (mostly one photographer or studio) score 1–4 years better than LoC photos
-  of the same decades, with intervals excluding zero; LoC's mixed "high-demand" set
-  scores 4.5 worse. Predictions lean toward the archive's typical train year
-  (`pred = a + b·year + c·archive mean`: c = 0.13 [0.07, 0.48], resampling archives),
-  about as much as the frozen-CLIP baseline (0.12). Splits group look-alikes, not
-  archives, so part of the gain is archive recognition.
+- **Source and archive.** LoC photos are dated 4.6 years better than Commons photos
+  of the same decades [2.5, 6.8] (resampled by collection). The frozen-CLIP baseline
+  shows the same gap (4.6) and the median-year predictor 0.7, so fine-tuning does not
+  create it; archive style, era cues shared within an archive (process, print format)
+  and noisier Commons labels are not separable here. Within LoC, 5 of the 12 largest
+  archives score 3.5–6.2 years better than other LoC photos of the same decades
+  (per-archive intervals, uncorrected); the mixed "high-demand" set scores 6.1 worse.
+  Predictions lean toward the archive's typical train year (c = 0.13; 0.11–0.35
+  leaving out any one archive), but the jackknife interval [−0.31, 0.57] includes
+  zero. Splits group look-alikes, not archives; measuring an archive shortcut needs
+  held-out archives.
 - **Grayscale.** Gray copies of the test photos add 3.3 years of error to the
   selected model (4.0 full fine-tuning, 4.3 ResNet-50) and 1.0 with grayscale
   augmentation.
-- **Dates written in the photo.** Text recognition plus a check by eye found 19 test
-  photos with a legible year matching the label (`metadata/test_date_flags.csv`). The
-  selected model errs more on them (11.7 vs 8.8 years), so it does not read dates.
+- **Dates written in the photo.** Text recognition found year-like text in 25 test
+  photos; two readers who saw neither label nor recognised text agree that 15 show a
+  legible year matching the label (`metadata/test_date_flags.csv`). The selected model
+  lands within ±2 years of the label on 13% of them vs 23% elsewhere (MAE 12.8 vs
+  8.8): no sign that it reads dates.

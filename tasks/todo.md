@@ -83,10 +83,15 @@ Reads committed test predictions only; no model is evaluated on test again.
 ### Stage 5
 - Paired tests: selected beats regression, best baseline and human (Holm p < 0.001);
   vs full fine-tuning MAE is not significantly different (+0.45, p = 0.058) but full
-  fine-tuning has more predictions within ±10 yr (p = 0.020).
-- Archive shortcut: decade-adjusted, LoC 2.3 yr better and Commons 2.2 yr worse than
-  expected; predictions lean toward the archive's train-mean year (c = 0.13
-  [0.07, 0.48]). Splits group look-alikes, not archives, so this is a known limit.
-- Written dates: OCR at upscales 1/2/4 found year-like text in 25 photos; by eye 19
-  show a legible year matching the label. Models err more on them (11.7 vs 8.8 yr),
-  so they do not read dates. OCR misses curved and tiny text (e.g. a coin's "1804").
+  fine-tuning has more predictions within ±10 yr (p = 0.020). Single seed per model:
+  intervals cover test sampling only, not training variance.
+- Source/archive: LoC dated 4.6 yr better than Commons in the same decades, equally
+  for the frozen-CLIP baseline, so fine-tuning does not create it. Archive pull
+  c = 0.13 but the leave-one-archive-out interval includes zero; the first cluster
+  bootstrap rejected 10.5% under a simulated null and was replaced. Splits group
+  look-alikes, not archives: a held-out-archive test is the open check.
+- Written dates: OCR at upscales 1/2/4 found year-like text in 25 photos. A first,
+  unblinded pass flagged 19; two blind readers (no label, no OCR text) agree on 15
+  (4 marginal calls dropped). No sign models read dates.
+- An independent review of the analysis code found the estimator and overclaim
+  issues above; all fixed and covered by tests.
