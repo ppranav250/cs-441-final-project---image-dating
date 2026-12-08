@@ -27,6 +27,8 @@ EMBEDDINGS_DIR = DATA_DIR / "embeddings"  # CLIP features (.npy) keyed by photo 
 
 HUMAN_BASELINE_DIR = RESULTS_DIR / "human_baseline"  # Stage 2 human baseline outputs
 BASELINES_DIR = RESULTS_DIR / "baselines"  # Stage 3 baseline outputs
+STUDY_DIR = RESULTS_DIR / "finetune"  # Stage 4 fine-tuning study outputs
+LOGS_DIR = DATA_DIR / "logs"  # long-running job logs
 
 
 def image_path(source: str, photo_id: str) -> Path:

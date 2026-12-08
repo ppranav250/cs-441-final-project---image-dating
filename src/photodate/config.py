@@ -142,6 +142,74 @@ def load_human_baseline_config(path: Path | None = None) -> HumanBaselineConfig:
     """Load and validate ``configs/human_baseline.yaml`` (or an explicit path)."""
     return HumanBaselineConfig.model_validate(load_yaml(path or CONFIG_DIR / "human_baseline.yaml"))
 
+
+Backbone = Literal["resnet50", "convnext_tiny", "clip_vitb32"]
+
+
+class BackboneConfig(_Strict):
+    timm_name: str
+    # Dotted submodule paths trained in "last_block" runs (plus the new head).
+    last_block: tuple[str, ...] = Field(min_length=1)
+    # Backbone learning rates tried with full fine-tuning; the head uses
+    # lr * optimizer.head_lr_mult.
+    lr_grid: tuple[float, ...] = Field(min_length=1)
+
+
+class OptimizerConfig(_Strict):
+    weight_decay: float = Field(ge=0)
+    head_lr_mult: float = Field(gt=0)
+    warmup_fraction: float = Field(ge=0, lt=1)
+    grad_clip_norm: float = Field(gt=0)
+
+
+class AugmentConfig(_Strict):
+    crop_scale_min: float = Field(gt=0, le=1)
+    hflip: bool
+    grayscale_p: float = Field(ge=0, le=1)
+
+
+class RegressionConfig(_Strict):
+    center_year: float
+    scale_years: float = Field(gt=0)
+    smooth_l1_beta: float = Field(gt=0)
+
+
+class StudyConfig(_Strict):
+    tune_fraction: float = Field(gt=0, le=1)
+    tune_epochs: int = Field(ge=1)
+    full_epochs: int = Field(ge=1)
+    learning_curve_fractions: tuple[float, ...] = Field(min_length=1)
+    frozen_head_lr_grid: tuple[float, ...] = Field(min_length=1)
+    last_block_lr_mults: tuple[float, ...] = Field(min_length=1)
+    extend_lr_grid_at_edge: bool
+    timing_warmup_steps: int = Field(ge=0)
+    timing_steps: int = Field(ge=1)
+    retries: int = Field(ge=0)
+
+
+class TrainConfig(_Strict):
+    """``configs/train.yaml``: the Stage 4 fine-tuning study."""
+
+    seed: int
+    image_size: int = Field(gt=0)
+    batch_size: int = Field(gt=0)
+    eval_batch_size: int = Field(gt=0)
+    loader_threads: int = Field(ge=1)
+    prefetch_batches: int = Field(ge=1)
+    amp_bf16: bool
+    optimizer: OptimizerConfig
+    augment: AugmentConfig
+    regression: RegressionConfig
+    backbones: dict[Backbone, BackboneConfig]
+    study: StudyConfig
+
+
+@lru_cache(maxsize=4)
+def load_train_config(path: Path | None = None) -> TrainConfig:
+    """Load and validate ``configs/train.yaml`` (or an explicit path)."""
+    return TrainConfig.model_validate(load_yaml(path or CONFIG_DIR / "train.yaml"))
+
+
 KnnWeighting = Literal["uniform", "similarity"]
 
 
