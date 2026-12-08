@@ -12,6 +12,7 @@
 *.index
 # intermediate: photos.csv carries the same rows plus the split
 /metadata/pool.csv
+/metadata/sources/*.dry_run.json
 
 # --- Python / tooling --------------------------------------------------------
 .venv/

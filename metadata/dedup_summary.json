@@ -1,0 +1,203 @@
+{
+  "dedup": {
+    "clusters_by_size": {
+      "2": 139,
+      "3": 10,
+      "4": 2
+    },
+    "dropped_exact": 10,
+    "dropped_label_conflict": 0,
+    "dropped_near": 155,
+    "label_conflict_clusters": 0,
+    "photos_in": 41471,
+    "photos_kept": 41306
+  },
+  "dropped_before_dedup": {
+    "duplicate_id": 0,
+    "invalid_label": 0,
+    "malformed": 0,
+    "missing_image": {},
+    "unreadable_image": 0
+  },
+  "inputs": {
+    "files": [
+      "loc.csv",
+      "wikimedia.csv"
+    ],
+    "rows_read": 41471
+  },
+  "params": {
+    "duplicate_threshold": 0.98,
+    "max_label_disagreement": 5
+  },
+  "per_source_decade": [
+    {
+      "after": 1499,
+      "before": 1500,
+      "decade": 1860,
+      "source": "loc"
+    },
+    {
+      "after": 962,
+      "before": 971,
+      "decade": 1870,
+      "source": "loc"
+    },
+    {
+      "after": 1488,
+      "before": 1500,
+      "decade": 1880,
+      "source": "loc"
+    },
+    {
+      "after": 1487,
+      "before": 1500,
+      "decade": 1890,
+      "source": "loc"
+    },
+    {
+      "after": 1500,
+      "before": 1500,
+      "decade": 1900,
+      "source": "loc"
+    },
+    {
+      "after": 1499,
+      "before": 1500,
+      "decade": 1910,
+      "source": "loc"
+    },
+    {
+      "after": 1500,
+      "before": 1500,
+      "decade": 1920,
+      "source": "loc"
+    },
+    {
+      "after": 1500,
+      "before": 1500,
+      "decade": 1930,
+      "source": "loc"
+    },
+    {
+      "after": 1500,
+      "before": 1500,
+      "decade": 1940,
+      "source": "loc"
+    },
+    {
+      "after": 1496,
+      "before": 1500,
+      "decade": 1950,
+      "source": "loc"
+    },
+    {
+      "after": 1496,
+      "before": 1500,
+      "decade": 1960,
+      "source": "loc"
+    },
+    {
+      "after": 1487,
+      "before": 1500,
+      "decade": 1970,
+      "source": "loc"
+    },
+    {
+      "after": 1498,
+      "before": 1500,
+      "decade": 1980,
+      "source": "loc"
+    },
+    {
+      "after": 1498,
+      "before": 1500,
+      "decade": 1990,
+      "source": "loc"
+    },
+    {
+      "after": 1487,
+      "before": 1500,
+      "decade": 1860,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1494,
+      "before": 1500,
+      "decade": 1870,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1491,
+      "before": 1500,
+      "decade": 1880,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1495,
+      "before": 1500,
+      "decade": 1890,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1490,
+      "before": 1500,
+      "decade": 1900,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1495,
+      "before": 1500,
+      "decade": 1910,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1496,
+      "before": 1500,
+      "decade": 1920,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1494,
+      "before": 1500,
+      "decade": 1930,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1488,
+      "before": 1500,
+      "decade": 1940,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1494,
+      "before": 1500,
+      "decade": 1950,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1495,
+      "before": 1500,
+      "decade": 1960,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1490,
+      "before": 1500,
+      "decade": 1970,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1495,
+      "before": 1500,
+      "decade": 1980,
+      "source": "wikimedia"
+    },
+    {
+      "after": 1492,
+      "before": 1500,
+      "decade": 1990,
+      "source": "wikimedia"
+    }
+  ]
+}
