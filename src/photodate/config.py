@@ -308,6 +308,7 @@ class ModelSourceConfig(_Strict):
     column: str
     label: str
     id_column: str = "id"
+    partial: bool = False  # True when the model predicted only some test photos
 
 
 class CollectionsConfig(_Strict):

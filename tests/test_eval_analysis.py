@@ -82,6 +82,7 @@ def setup(tmp_path: Path) -> tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame]:
                 "column": "guess_year",
                 "id_column": "photo_id",
                 "label": "Human",
+                "partial": True,
             },
         },
         grayscale={"a": "pred_a_gray"},
@@ -99,7 +100,7 @@ def test_load_test_frame(setup: tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame
 
 def test_load_rejects_unknown_ids_and_wrong_labels(tmp_path: Path) -> None:
     photos = _photos()
-    cfg = _cfg({"a": {"path": "p.csv", "column": "pred", "label": "A"}})
+    cfg = _cfg({"a": {"path": "p.csv", "column": "pred", "label": "A", "partial": True}})
     pd.DataFrame({"id": ["nope"], "pred": [1900.0]}).to_csv(tmp_path / "p.csv", index=False)
     with pytest.raises(ValueError, match="not test photos"):
         A.load_test_frame(cfg, photos, tmp_path)
@@ -108,6 +109,21 @@ def test_load_rejects_unknown_ids_and_wrong_labels(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="disagree"):
         A.load_test_frame(cfg, photos, tmp_path)
+    pd.DataFrame({"id": ["test_0", "test_0"], "pred": [1900.0, 1901.0]}).to_csv(
+        tmp_path / "p.csv", index=False
+    )
+    with pytest.raises(ValueError, match="duplicate"):
+        A.load_test_frame(cfg, photos, tmp_path)
+
+
+def test_load_requires_full_coverage_unless_partial(tmp_path: Path) -> None:
+    photos = _photos()
+    pd.DataFrame({"id": ["test_0"], "pred": [1900.0]}).to_csv(tmp_path / "p.csv", index=False)
+    full = _cfg({"a": {"path": "p.csv", "column": "pred", "label": "A"}})
+    with pytest.raises(ValueError, match="no prediction"):
+        A.load_test_frame(full, photos, tmp_path)
+    part = _cfg({"a": {"path": "p.csv", "column": "pred", "label": "A", "partial": True}})
+    assert A.load_test_frame(part, photos, tmp_path)["a"].notna().sum() == 1
 
 
 def test_config_rejects_unknown_names() -> None:
@@ -133,21 +149,49 @@ def test_metrics_and_paired_tables(
     assert (paired["p_holm"] >= paired["p"]).all()
 
 
-def test_grouped_and_decade_adjusted(
-    setup: tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame],
-) -> None:
+def test_grouped_metric(setup: tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame]) -> None:
     _, _, frame = setup
     grouped = A.grouped_metric(frame, ["a", "human"], "source")
     assert grouped["n"].sum() == len(frame)
+    assert "n_a" not in grouped.columns  # full coverage: no separate count
+    assert grouped["n_human"].sum() == 28
     overall = (frame["a"] - frame["year"]).abs().mean()
     weighted = (grouped["a"] * grouped["n"]).sum() / grouped["n"].sum()
     assert weighted == pytest.approx(overall)
 
-    adjusted = A.decade_adjusted(frame, "a", "source", BOOT)
-    # Excess errors weighted by group size cancel: expectations are decade means.
-    assert (adjusted["excess"] * adjusted["n"]).sum() == pytest.approx(0.0, abs=1e-9)
-    assert (adjusted["excess_low"] <= adjusted["excess_high"]).all()
-    assert A.decade_adjusted(frame, "a", "collection", BOOT, min_n=1000).empty
+
+def _two_groups(shift: float) -> pd.DataFrame:
+    """Groups g1/g2 with the same decade mix; g1's errors are g2's plus ``shift``."""
+    rng = np.random.default_rng(3)
+    rows = []
+    for i in range(280):
+        decade = 1860 + 10 * (i % 14)
+        err = float(rng.uniform(0, 20))
+        for group, extra in (("g1", shift), ("g2", 0.0)):
+            rows.append(
+                {
+                    "id": f"{group}_{i}",
+                    "year": decade + 5.0,
+                    "decade": decade,
+                    "group": group,
+                    "collection": f"{group}_c{i % 7}",
+                    "pred": decade + 5.0 + err + extra,
+                }
+            )
+    return pd.DataFrame(rows).set_index("id")
+
+
+@pytest.mark.parametrize("cluster", [None, "collection"])
+def test_decade_adjusted_uses_other_photos_as_reference(cluster: str | None) -> None:
+    table = A.decade_adjusted(_two_groups(3.0), "pred", "group", BOOT, cluster=cluster)
+    rows = table.set_index("group")
+    assert rows.loc["g1", "excess"] == pytest.approx(3.0)
+    assert rows.loc["g2", "excess"] == pytest.approx(-3.0)
+    assert rows.loc["g1", "expected_mae"] == pytest.approx(rows.loc["g2", "mae"])
+    assert rows.loc["g1", "excess_low"] < 3.0 < rows.loc["g1", "excess_high"]
+    same = A.decade_adjusted(_two_groups(0.0), "pred", "group", BOOT, cluster=cluster)
+    assert same["excess"].abs().max() == pytest.approx(0.0, abs=1e-9)
+    assert A.decade_adjusted(_two_groups(0.0), "pred", "group", BOOT, min_n=10_000).empty
 
 
 def test_decade_confusion(setup: tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame]) -> None:
@@ -164,11 +208,33 @@ def test_collection_pull_recovers_known_coefficient() -> None:
     frame = photos[photos["split"] == "test"].set_index("id")
     coll = frame["collection"].map(means)
     frame = frame.assign(honest=frame["year"], pulled=0.6 * frame["year"] + 0.4 * coll)
-    honest = A.collection_pull(frame, "honest", means, BOOT)
-    pulled = A.collection_pull(frame, "pulled", means, BOOT)
+    honest = A.collection_pull(frame, "honest", means, 0.95)
+    pulled = A.collection_pull(frame, "pulled", means, 0.95)
     assert honest["coef_collection"] == pytest.approx(0.0, abs=1e-6)
     assert pulled["coef_collection"] == pytest.approx(0.4, abs=1e-6)
+    assert pulled["low"] <= pulled["coef_collection"] <= pulled["high"]
+    assert pulled["loo_min"] <= pulled["loo_max"]
     assert honest["collections"] == 3
+
+
+def test_collection_pull_interval_is_calibrated_under_the_null() -> None:
+    """A predictor that never sees collections: the interval covers 0 about 95% of the time."""
+    rng = np.random.default_rng(11)
+    rows = []
+    for c in range(30):
+        centre = rng.uniform(1870, 1990)
+        for _ in range(int(rng.integers(3, 25))):
+            year = float(np.clip(centre + rng.normal(0, 8), 1860, 1999))
+            rows.append({"collection": f"c{c}", "year": year, "decade": int(year // 10 * 10)})
+    frame = pd.DataFrame(rows)
+    means = frame.groupby("collection")["year"].mean()
+    misses = 0
+    trials = 150
+    for _ in range(trials):
+        pred = 1930 + 0.8 * (frame["year"] + rng.normal(0, 12, len(frame)) - 1930)
+        r = A.collection_pull(frame.assign(pred=pred), "pred", means, 0.95)
+        misses += not r["low"] <= 0 <= r["high"]
+    assert misses / trials <= 0.10
 
 
 def test_extremes(setup: tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame]) -> None:

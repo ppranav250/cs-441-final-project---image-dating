@@ -15,6 +15,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from photodate.config import AnalysisConfig, BootstrapConfig
 from photodate.eval.metrics import bootstrap_ci, decade_of, summary
@@ -44,9 +45,14 @@ def load_test_frame(
         if path not in cache:
             cache[path] = pd.read_csv(path).set_index(src.id_column)
         table = cache[path]
+        if table.index.has_duplicates:
+            raise ValueError(f"{name}: duplicate ids in {src.path}")
         unknown = table.index.difference(frame.index)
         if len(unknown):
             raise ValueError(f"{name}: {len(unknown)} ids are not test photos, e.g. {unknown[0]}")
+        missing = frame.index.difference(table.index)
+        if len(missing) and not src.partial:
+            raise ValueError(f"{name}: {len(missing)} test photos have no prediction")
         if "year" in table.columns:
             labels = frame.loc[table.index, "year"].to_numpy()
             if not np.allclose(table["year"].to_numpy(), labels):
@@ -134,7 +140,11 @@ def paired_table(
 def grouped_metric(
     frame: pd.DataFrame, columns: Sequence[str], by: str, metric: str = "mae"
 ) -> pd.DataFrame:
-    """``metric`` of each column within each value of ``by`` (plus the group size ``n``)."""
+    """``metric`` of each column within each value of ``by``.
+
+    ``n`` is the group size; ``n_<column>`` is added for a column that predicted
+    only part of a group (e.g. the human baseline).
+    """
     score = PER_PHOTO[metric]
     out = pd.DataFrame({"n": frame.groupby(by).size()})
     for column in columns:
@@ -142,40 +152,95 @@ def grouped_metric(
         per_photo = pd.Series(
             score(scored[column].to_numpy(), scored["year"].to_numpy()), index=scored.index
         )
-        out[column] = per_photo.groupby(scored[by]).mean()
+        grouped = per_photo.groupby(scored[by])
+        out[column] = grouped.mean()
+        counts = grouped.size().reindex(out.index, fill_value=0)
+        if not counts.equals(out["n"]):
+            out[f"n_{column}"] = counts
     return out
 
 
-def decade_adjusted(
-    frame: pd.DataFrame, column: str, by: str, boot: BootstrapConfig, min_n: int = 1
-) -> pd.DataFrame:
-    """Observed MAE per group against the MAE its decade mix predicts.
+_DECADES = np.arange(1860, 2000, 10)
 
-    The expectation gives each photo the mean absolute error of all test photos
-    in its decade, so a group made of hard decades is not mistaken for a hard
-    source or collection. The CI resamples the group's photos.
+
+def _decade_sums(err: np.ndarray, decade: np.ndarray, units: np.ndarray) -> tuple[Any, Any]:
+    """Per resampling unit: summed error and photo count in each decade (units x 14)."""
+    names, unit_idx = np.unique(units, return_inverse=True)
+    dec_idx = np.searchsorted(_DECADES, decade)
+    sums = np.zeros((names.size, _DECADES.size))
+    counts = np.zeros((names.size, _DECADES.size))
+    np.add.at(sums, (unit_idx, dec_idx), err)
+    np.add.at(counts, (unit_idx, dec_idx), 1.0)
+    return sums, counts
+
+
+def _excess(
+    g_sums: np.ndarray, g_counts: np.ndarray, r_sums: np.ndarray, r_counts: np.ndarray
+) -> np.ndarray:
+    """Group MAE minus the MAE the reference's decade means predict, per weight row.
+
+    Decades missing from the reference (in a resample) are left out of both terms.
+    """
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ref_mean = r_sums / r_counts
+        valid = np.isfinite(ref_mean) & (g_counts > 0)
+        n = np.where(valid, g_counts, 0.0).sum(axis=-1)
+        observed = np.where(valid, g_sums, 0.0).sum(axis=-1) / n
+        expected = np.where(valid, g_counts * np.nan_to_num(ref_mean), 0.0).sum(axis=-1) / n
+    return np.asarray(observed - expected)
+
+
+def decade_adjusted(
+    frame: pd.DataFrame,
+    column: str,
+    by: str,
+    boot: BootstrapConfig,
+    *,
+    min_n: int = 1,
+    cluster: str | None = None,
+) -> pd.DataFrame:
+    """Observed MAE per group against the MAE its decade mix predicts from the other photos.
+
+    Each photo's expectation is the mean absolute error of the photos *outside*
+    its group in the same decade, so a group made of hard decades is not mistaken
+    for a hard source or collection, and a large group does not set its own
+    baseline. The bootstrap resamples the group and the reference jointly; with
+    ``cluster`` (e.g. ``"collection"``) the reference, and a group spanning
+    several clusters, are resampled by cluster rather than by photo, because
+    photos from one archive are not independent. Intervals are per group, not
+    corrected for multiple comparisons.
     """
     scored = _scored(frame, column)
-    err = (scored[column] - scored["year"]).abs()
-    expected = err.groupby(scored["decade"]).transform("mean")
+    err = (scored[column] - scored["year"]).abs().to_numpy()
+    decade = scored["decade"].to_numpy()
+    photo_units = scored.index.to_numpy()
+    cluster_units = scored[cluster].to_numpy() if cluster else photo_units
+    groups = scored[by].to_numpy()
+    rng = np.random.default_rng(boot.seed)
+    alpha = (1.0 - boot.level) / 2.0
     rows = []
-    for group, idx in scored.groupby(by).groups.items():
-        if len(idx) < min_n:
+    for group in pd.unique(groups):
+        inside = groups == group
+        if inside.sum() < min_n:
             continue
-        diff = (err.loc[idx] - expected.loc[idx]).to_numpy()
-        rng = np.random.default_rng(boot.seed)
-        boot_means = diff[rng.integers(0, diff.size, size=(boot.n_resamples, diff.size))].mean(
-            axis=1
-        )
-        alpha = (1.0 - boot.level) / 2.0
-        low, high = np.quantile(boot_means, [alpha, 1.0 - alpha])
+        g_units = cluster_units[inside]
+        if np.unique(g_units).size < 2:  # one cluster: resample its photos
+            g_units = photo_units[inside]
+        g_sums, g_counts = _decade_sums(err[inside], decade[inside], g_units)
+        r_sums, r_counts = _decade_sums(err[~inside], decade[~inside], cluster_units[~inside])
+        point = _excess(g_sums.sum(0), g_counts.sum(0), r_sums.sum(0), r_counts.sum(0))
+        ref_mae = _excess(g_sums.sum(0), g_counts.sum(0), np.zeros(14), np.ones(14))
+        w_g = rng.multinomial(len(g_sums), np.full(len(g_sums), 1 / len(g_sums)), boot.n_resamples)
+        w_r = rng.multinomial(len(r_sums), np.full(len(r_sums), 1 / len(r_sums)), boot.n_resamples)
+        draws = _excess(w_g @ g_sums, w_g @ g_counts, w_r @ r_sums, w_r @ r_counts)
+        low, high = np.nanquantile(draws, [alpha, 1.0 - alpha])
         rows.append(
             {
                 by: group,
-                "n": len(idx),
-                "mae": float(err.loc[idx].mean()),
-                "expected_mae": float(expected.loc[idx].mean()),
-                "excess": float(diff.mean()),
+                "n": int(inside.sum()),
+                "mae": float(ref_mae),
+                "expected_mae": float(ref_mae - point),
+                "excess": float(point),
                 "excess_low": float(low),
                 "excess_high": float(high),
             }
@@ -204,49 +269,46 @@ def collection_train_means(photos: pd.DataFrame, source: str, min_photos: int) -
 
 
 def collection_pull(
-    frame: pd.DataFrame, column: str, train_means: pd.Series, boot: BootstrapConfig
+    frame: pd.DataFrame, column: str, train_means: pd.Series, level: float
 ) -> dict[str, float]:
     """Does the prediction lean toward the collection's typical year, beyond the true year?
 
-    Fits ``pred = a + b * year + c * collection_train_mean`` on test photos whose
-    collection has a train mean. A model that dates content alone has ``c`` near
-    0; a model that recognises the archive's style is pulled toward the
-    collection's typical year (``c > 0``). The CI resamples collections (photos
-    in one collection are not independent).
+    Fits ``pred = b * year + c * collection_train_mean + decade fixed effects`` on
+    test photos whose collection has a train mean. A model that dates content
+    alone has ``c`` near 0; ``c > 0`` means predictions lean toward what the
+    collection usually holds. That covers archive recognition but also real era
+    cues shared within an archive (process, print format), which this cannot
+    separate. The interval is a leave-one-collection-out (cluster jackknife)
+    t-interval with ``collections - 1`` degrees of freedom; ``loo_min`` and
+    ``loo_max`` show how far one collection moves ``c``.
     """
     scored = _scored(frame, column)
     scored = scored.loc[scored["collection"].isin(train_means.index)]
-    groups = scored["collection"].to_numpy()
+    decades = pd.get_dummies(scored["decade"], dtype=float).to_numpy()
     x = np.column_stack(
-        [
-            np.ones(len(scored)),
-            scored["year"].to_numpy(),
-            scored["collection"].map(train_means).to_numpy(),
-        ]
+        [scored["year"].to_numpy(), scored["collection"].map(train_means).to_numpy(), decades]
     )
     y = scored[column].to_numpy()
+    groups = scored["collection"].to_numpy()
 
-    def fit(rows: np.ndarray) -> np.ndarray:
-        coef, *_ = np.linalg.lstsq(x[rows], y[rows], rcond=None)
-        return coef
+    def fit(keep: np.ndarray) -> float:
+        coef, *_ = np.linalg.lstsq(x[keep], y[keep], rcond=None)
+        return float(coef[1])
 
     names = np.unique(groups)
-    members = {g: np.flatnonzero(groups == g) for g in names}
-    rng = np.random.default_rng(boot.seed)
-    draws = []
-    for _ in range(boot.n_resamples):
-        picked = rng.choice(names, size=names.size, replace=True)
-        draws.append(fit(np.concatenate([members[g] for g in picked]))[2])
-    alpha = (1.0 - boot.level) / 2.0
-    low, high = np.quantile(draws, [alpha, 1.0 - alpha])
-    coef = fit(np.arange(len(scored)))
+    c = fit(np.ones(len(y), dtype=bool))
+    loo = np.array([fit(groups != g) for g in names])
+    g = names.size
+    se = float(np.sqrt((g - 1) / g * np.sum((loo - loo.mean()) ** 2)))
+    half = float(stats.t.ppf(0.5 + level / 2, g - 1)) * se
     return {
         "n": len(scored),
-        "collections": int(names.size),
-        "coef_year": float(coef[1]),
-        "coef_collection": float(coef[2]),
-        "coef_collection_low": float(low),
-        "coef_collection_high": float(high),
+        "collections": int(g),
+        "coef_collection": c,
+        "low": c - half,
+        "high": c + half,
+        "loo_min": float(loo.min()),
+        "loo_max": float(loo.max()),
     }
 
 

@@ -8,8 +8,9 @@ bootstrap:
   seed: 441
 
 # Test predictions: name -> CSV under results/, its prediction column, the id
-# column, and a display label. Grayscale variants score the same model on
-# grayscale copies of the test photos.
+# column, a display label, and `partial: true` when it covers only part of the
+# test set. Grayscale variants score the same model on grayscale copies of the
+# test photos.
 models:
   selected:
     path: finetune/test_predictions/clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6.csv
@@ -52,6 +53,7 @@ models:
     path: human_baseline/guesses.csv
     column: guess_year
     id_column: photo_id
+    partial: true
     label: "Human (100 photos)"
 
 # Grayscale-converted test photos: model name -> prediction column in the same CSV.
