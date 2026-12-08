@@ -61,6 +61,11 @@ class LocConfig(_Strict):
 class WikimediaConfig(_Strict):
     api_base: HttpUrl
     min_interval_s: float = Field(ge=0)
+    max_depth: int = Field(ge=0)
+    page_size: int = Field(ge=1, le=500)
+    max_saved_per_category: int = Field(ge=1)
+    thumb_workers: int = Field(ge=1, le=2)
+    thumb_min_interval_s: float = Field(ge=0)
     contact_url: HttpUrl
 
 

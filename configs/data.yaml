@@ -38,7 +38,15 @@ sources:
     max_collection_share: 0.4
   wikimedia:
     api_base: "https://commons.wikimedia.org/w/api.php"
-    min_interval_s: 0.25
+    # Action API: <= 200 req/min for clients identified only by User-Agent.
+    min_interval_s: 0.35
+    # Crawl of Category:<YYYY> photographs trees.
+    max_depth: 3                 # category levels below the year root
+    page_size: 10                # files per category visit (round-robin unit)
+    max_saved_per_category: 30   # no single category dominates a year
+    # Media: <= 2 concurrent thumbnail downloads per Wikimedia media policy.
+    thumb_workers: 2
+    thumb_min_interval_s: 0.1
     # Contact for the User-Agent header required by the Wikimedia robot
     # policy. Overridable with PHOTODATE_CONTACT; never hard-code an email.
     contact_url: "https://github.com/ppranav250/cs-441-final-project---image-dating"

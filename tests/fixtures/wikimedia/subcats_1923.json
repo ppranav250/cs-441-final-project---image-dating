@@ -1,0 +1,130 @@
+{
+ "batchcomplete": true,
+ "limits": {
+  "categorymembers": 500
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 45827537,
+    "ns": 14,
+    "title": "Category:1923 aerial photographs",
+    "categoryinfo": {
+     "size": 15,
+     "pages": 0,
+     "files": 11,
+     "subcats": 4,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 47461839,
+    "ns": 14,
+    "title": "Category:1923 photographs by country",
+    "categoryinfo": {
+     "size": 42,
+     "pages": 0,
+     "files": 0,
+     "subcats": 42,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 50386523,
+    "ns": 14,
+    "title": "Category:1923 photographs by month",
+    "categoryinfo": {
+     "size": 12,
+     "pages": 0,
+     "files": 0,
+     "subcats": 12,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 50390249,
+    "ns": 14,
+    "title": "Category:1923 photographs by subject",
+    "categoryinfo": {
+     "size": 14,
+     "pages": 0,
+     "files": 0,
+     "subcats": 14,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 56014097,
+    "ns": 14,
+    "title": "Category:1923 photographs from the Foto Car Collection",
+    "categoryinfo": {
+     "size": 214,
+     "pages": 0,
+     "files": 214,
+     "subcats": 0,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 124267260,
+    "ns": 14,
+    "title": "Category:1923 black and white photographs",
+    "categoryinfo": {
+     "size": 236,
+     "pages": 0,
+     "files": 230,
+     "subcats": 6,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 128939341,
+    "ns": 14,
+    "title": "Category:1923 photographs by Agence Rol",
+    "categoryinfo": {
+     "size": 5311,
+     "pages": 0,
+     "files": 5311,
+     "subcats": 0,
+     "hidden": true
+    }
+   },
+   {
+    "pageid": 144330642,
+    "ns": 14,
+    "title": "Category:1923 photographs by photographer",
+    "categoryinfo": {
+     "size": 3,
+     "pages": 0,
+     "files": 0,
+     "subcats": 3,
+     "hidden": false
+    }
+   },
+   {
+    "pageid": 162454570,
+    "ns": 14,
+    "title": "Category:1923 photographs by Agence Meurisse",
+    "categoryinfo": {
+     "size": 1372,
+     "pages": 0,
+     "files": 1372,
+     "subcats": 0,
+     "hidden": true
+    }
+   },
+   {
+    "pageid": 183823662,
+    "ns": 14,
+    "title": "Category:1923 photographs from Gallica",
+    "categoryinfo": {
+     "size": 1,
+     "pages": 0,
+     "files": 0,
+     "subcats": 1,
+     "hidden": false
+    }
+   }
+  ]
+ }
+}
