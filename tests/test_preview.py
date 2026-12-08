@@ -44,6 +44,11 @@ def test_contact_sheet_dimensions_and_content(tmp_path: Path) -> None:
     assert first_tile[0] > 150 and first_tile[1] < 80
 
 
+def test_captions_are_ascii() -> None:
+    # Pillow's default font has no glyphs beyond basic Latin punctuation.
+    assert format_label(1920, 1925, 1922.5).isascii()
+
+
 def test_long_captions_are_truncated(tmp_path: Path) -> None:
     path = tmp_path / "a.jpg"
     Image.new("RGB", (300, 300)).save(path)
@@ -56,8 +61,8 @@ def test_long_captions_are_truncated(tmp_path: Path) -> None:
     ("ymin", "ymax", "year", "text"),
     [
         (1923, 1923, 1923.0, "1923"),
-        (1920, 1925, 1922.5, "1922.5 (1920–1925)"),
-        (1920, 1922, 1921.0, "1921 (1920–1922)"),
+        (1920, 1925, 1922.5, "1922.5 (1920-1925)"),
+        (1920, 1922, 1921.0, "1921 (1920-1922)"),
     ],
 )
 def test_format_label(ymin: int, ymax: int, year: float, text: str) -> None:
@@ -66,7 +71,7 @@ def test_format_label(ymin: int, ymax: int, year: float, text: str) -> None:
 
 def test_caption_lines() -> None:
     row = pd.Series({"year_min": 1910, "year_max": 1915, "year": 1912.5, "source": "wikimedia"})
-    assert caption_lines(row) == ("1912.5 (1910–1915)", "wikimedia")
+    assert caption_lines(row) == ("1912.5 (1910-1915)", "wikimedia")
 
 
 def test_sample_rows_is_seeded_and_order_independent() -> None:

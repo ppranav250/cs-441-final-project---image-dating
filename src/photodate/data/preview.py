@@ -46,16 +46,18 @@ class SheetLayout:
 
 
 def format_label(year_min: int, year_max: int, year: float) -> str:
-    """``"1923"`` for an exact year, ``"1922.5 (1920–1925)"`` for a range.
+    """``"1923"`` for an exact year, ``"1922.5 (1920-1925)"`` for a range.
+
+    The range separator is an ASCII hyphen: Pillow's default font has no en dash.
 
     >>> format_label(1923, 1923, 1923.0)
     '1923'
     >>> format_label(1920, 1925, 1922.5)
-    '1922.5 (1920–1925)'
+    '1922.5 (1920-1925)'
     """
     if year_min == year_max:
         return str(year_min)
-    return f"{year:g} ({year_min}–{year_max})"
+    return f"{year:g} ({year_min}-{year_max})"
 
 
 def caption_lines(row: pd.Series) -> tuple[str, str]:
