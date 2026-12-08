@@ -1,8 +1,9 @@
 """Merge all source CSVs and remove exact and near-duplicate photos.
 
 Reads metadata/sources/*.csv, embeds images with CLIP (cached and incremental,
-computed in a separate process), clusters duplicates with FAISS + union-find,
-and writes:
+computed in a separate process), clusters exact copies and pairs with cosine
+above dedup.duplicate_threshold with FAISS + union-find, keeps one photo per
+cluster, and writes:
 
 - metadata/pool.csv           kept photos (PhotoRecord columns + cluster_id, cluster_size)
 - metadata/duplicates.csv     dropped_id, kept_id, cluster_id, cosine, reason
@@ -56,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     setup_logging(args.log_level)
     cfg = load_data_config(args.config)
-    threshold = cfg.dedup.cosine_threshold
+    threshold = cfg.dedup.duplicate_threshold
     max_disagreement = cfg.labels.max_range_span
 
     records, load_report = dedup.load_source_records(args.sources_dir, cfg.labels)

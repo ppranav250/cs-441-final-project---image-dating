@@ -77,8 +77,15 @@ class SourcesConfig(_Strict):
 class DedupConfig(_Strict):
     clip_model: str
     clip_pretrained: str
-    cosine_threshold: float = Field(gt=0, le=1)
+    duplicate_threshold: float = Field(gt=0, le=1)
+    group_threshold: float = Field(gt=0, le=1)
     batch_size: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _check_thresholds(self) -> DedupConfig:
+        if self.group_threshold > self.duplicate_threshold:
+            raise ValueError("dedup.group_threshold must be <= dedup.duplicate_threshold")
+        return self
 
 
 class SplitConfig(_Strict):
@@ -86,6 +93,7 @@ class SplitConfig(_Strict):
     test_per_decade_min: int = Field(gt=0)
     test_max_fraction: float = Field(gt=0, lt=1)
     val_fraction: float = Field(gt=0, lt=1)
+    max_eval_group_size: int = Field(ge=1)
 
     @model_validator(mode="after")
     def _check_bounds(self) -> SplitConfig:

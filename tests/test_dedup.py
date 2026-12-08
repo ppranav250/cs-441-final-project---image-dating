@@ -28,7 +28,7 @@ from PIL import Image
 
 import photodate
 from photodate import paths
-from photodate.config import LabelConfig
+from photodate.config import LabelConfig, load_data_config
 from photodate.data import dedup
 from photodate.data.embeddings import EmbeddingCache, EmbedItem, load_embeddings, update_cache
 from photodate.data.schema import PhotoRecord
@@ -145,6 +145,44 @@ def test_range_search_is_strictly_above_threshold(tmp_path: Path) -> None:
     assert result["below"] == [[0, 1, 0.95], [0, 4, 1.0], [1, 4, 0.95], [2, 3, 0.995]]
 
 
+def test_only_pairs_above_duplicate_threshold_are_removed(tmp_path: Path) -> None:
+    dedup_cfg = load_data_config().dedup
+    dup_t, group_t = dedup_cfg.duplicate_threshold, dedup_cfg.group_threshold
+    e = np.eye(7)
+
+    def at(base: int, towards: int, cosine: float) -> np.ndarray:
+        return cosine * e[base] + np.sqrt(1 - cosine * cosine) * e[towards]
+
+    vectors = np.stack(
+        [
+            e[0],
+            at(0, 1, (1 + dup_t) / 2),  # above duplicate_threshold: same photograph
+            e[2],
+            at(2, 3, (group_t + dup_t) / 2),  # look-alike only: both kept
+            e[4],
+            at(4, 5, dup_t - 1e-4),  # just below duplicate_threshold: both kept
+            e[6],
+        ]
+    ).astype(np.float32)
+    np.save(tmp_path / "v.npy", vectors)
+    found = run_torch_free(
+        f"""
+        import numpy as np
+        from photodate.data.dedup import find_near_duplicate_pairs
+        i, j, s = find_near_duplicate_pairs(np.load({str(tmp_path / "v.npy")!r}), {dup_t!r})
+        print(json.dumps([i.tolist(), j.tolist(), s.tolist()]))
+        """
+    )
+    assert found[:2] == [[0], [1]]
+    pairs = (np.array(found[0]), np.array(found[1]), np.array(found[2], np.float32))
+    records = frame(*(record(f"loc_{k}", year_min=1920 + k % 2) for k in range(7)))
+    result = dedup.resolve_clusters(records, vectors, pairs, max_label_disagreement=5)
+    assert result.pool["id"].tolist() == [f"loc_{k}" for k in (0, 2, 3, 4, 5, 6)]
+    assert result.duplicates[["dropped_id", "kept_id", "reason"]].to_numpy().tolist() == [
+        ["loc_1", "loc_0", "near"]
+    ]
+
+
 # --- clustering ------------------------------------------------------------------------
 
 
@@ -187,7 +225,7 @@ def test_resolve_clusters_exact_near_conflict_and_singletons() -> None:
     records = frame(
         record("loc_a", year_min=1920, source_width=800, source_height=600),
         record("loc_b", year_min=1921, source_width=3000, source_height=2000),
-        record("loc_c", year_min=1919, year_max=1923),  # chained to b only
+        record("loc_c", year_min=1919, year_max=1923),  # duplicate of b only; b is kept
         record("loc_d", year_min=1950, sha256=same_sha),
         record("wikimedia_d", year_min=1950, sha256=same_sha, source_width=4000),
         record("loc_f", year_min=1880),
@@ -225,6 +263,122 @@ def test_resolve_clusters_exact_near_conflict_and_singletons() -> None:
     assert (dup.loc[["loc_f", "wikimedia_f"], "kept_id"] == "").all()
     assert result.cluster_sizes == {3: 1, 2: 2}
     assert result.conflict_clusters == 1
+
+
+def brute_force_pairs(
+    vectors: np.ndarray, threshold: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Same contract as ``find_near_duplicate_pairs``, without FAISS."""
+    sims = vectors @ vectors.T
+    i, j = np.nonzero(np.triu(sims > threshold, k=1))
+    return i.astype(np.int64), j.astype(np.int64), sims[i, j].astype(np.float32)
+
+
+def chain_vectors(cosine: float, n: int = 3) -> np.ndarray:
+    """``n`` unit vectors in a plane, consecutive ones at exactly ``cosine``."""
+    angle = np.arccos(cosine) * np.arange(n)
+    return np.stack([np.cos(angle), np.sin(angle)], axis=1).astype(np.float32)
+
+
+def test_chain_ends_are_both_kept() -> None:
+    # A~B and B~C are duplicates (cosine 0.99); A~C (cosine ~0.96) is not.
+    vectors = chain_vectors(0.99)
+    pairs = brute_force_pairs(vectors, 0.98)
+    assert [(int(a), int(b)) for a, b in zip(pairs[0], pairs[1], strict=True)] == [(0, 1), (1, 2)]
+    records = frame(record("loc_a"), record("loc_b"), record("loc_c"))  # equal priority -> id
+    result = dedup.resolve_clusters(records, vectors, pairs, max_label_disagreement=5)
+    assert result.pool["id"].tolist() == ["loc_a", "loc_c"]
+    assert result.pool["cluster_size"].tolist() == [2, 1]
+    assert result.pool["cluster_id"].tolist() == [0, 1]
+    columns = ["dropped_id", "kept_id", "cluster_id", "reason"]
+    assert result.duplicates[columns].to_numpy().tolist() == [["loc_b", "loc_a", 0, "near"]]
+    assert result.cluster_sizes == {2: 1}
+
+    # If the middle photo has the highest priority, it is kept and both ends are removed.
+    records.loc[1, ["source_width", "source_height"]] = [4000, 3000]
+    result = dedup.resolve_clusters(records, vectors, pairs, max_label_disagreement=5)
+    assert result.pool["id"].tolist() == ["loc_b"]
+    assert result.pool["cluster_size"].tolist() == [3]
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_greedy_dedup_invariants(seed: int) -> None:
+    rng = np.random.default_rng(seed)
+    # Random walks: long chains of near-identical vectors plus random singletons.
+    walks = [
+        np.cumsum(rng.normal(scale=0.08, size=(12, 16)), axis=0) + rng.normal(size=16)
+        for _ in range(6)
+    ]
+    raw = np.concatenate([*walks, rng.normal(size=(20, 16))])
+    vectors = (raw / np.linalg.norm(raw, axis=1, keepdims=True)).astype(np.float32)
+    n = len(vectors)
+    shas = [hashlib.sha256(str(k).encode()).hexdigest() for k in range(n)]
+    for a, b in ((3, 50), (90, 91)):  # byte-identical copies with unrelated vectors
+        shas[b] = shas[a]
+    records = frame(
+        *(
+            record(
+                f"loc_{k:03d}",
+                year_min=1900 + int(rng.integers(0, 3)),
+                source_width=int(rng.integers(500, 3000)),
+                sha256=shas[k],
+            )
+            for k in range(n)
+        )
+    )
+    threshold = 0.98
+    pairs = brute_force_pairs(vectors, threshold)
+    assert len(pairs[0]) > 20  # the walks do produce chains
+    result = dedup.resolve_clusters(records, vectors, pairs, max_label_disagreement=5)
+
+    pos = {pid: k for k, pid in enumerate(records["id"])}
+
+    def duplicates(a: str, b: str) -> bool:
+        i, j = pos[a], pos[b]
+        return shas[i] == shas[j] or float(vectors[i] @ vectors[j]) > threshold
+
+    kept = result.pool["id"].tolist()
+    assert result.conflict_clusters == 0 and len(kept) + len(result.duplicates) == n
+    # Every removed photo duplicates the photo kept in its place.
+    for dropped_id, kept_id in result.duplicates[["dropped_id", "kept_id"]].to_numpy():
+        assert kept_id in kept and duplicates(dropped_id, kept_id)
+    # No two kept photos duplicate each other.
+    assert not any(duplicates(a, b) for k, a in enumerate(kept) for b in kept[k + 1 :])
+    # cluster_size counts the kept photo plus its removed members.
+    removed_per_kept = result.duplicates["kept_id"].value_counts()
+    sizes = result.pool.set_index("id")["cluster_size"]
+    assert (sizes - 1).to_dict() == removed_per_kept.reindex(sizes.index, fill_value=0).to_dict()
+    # Deterministic and independent of row order.
+    perm = rng.permutation(n)
+    inverse = np.argsort(perm)
+    shuffled_pairs = (inverse[pairs[0]], inverse[pairs[1]], pairs[2])
+    again = dedup.resolve_clusters(
+        records.iloc[perm], vectors[perm], shuffled_pairs, max_label_disagreement=5
+    )
+    pd.testing.assert_frame_equal(again.pool, result.pool)
+    pd.testing.assert_frame_equal(again.duplicates, result.duplicates)
+
+
+def test_label_conflict_drops_only_the_conflicting_star() -> None:
+    # Chain A~B~C: A keeps B as its member; A and B disagree by 30 years, so the
+    # star {A, B} is dropped. C is not a duplicate of A and is kept.
+    vectors = chain_vectors(0.99)
+    records = frame(record("loc_a", year_min=1900), record("loc_b", year_min=1930), record("loc_c"))
+    result = dedup.resolve_clusters(
+        records, vectors, brute_force_pairs(vectors, 0.98), max_label_disagreement=5
+    )
+    assert result.pool["id"].tolist() == ["loc_c"]
+    dup = result.duplicates.set_index("dropped_id")
+    assert dup["reason"].to_dict() == {"loc_a": "label_conflict", "loc_b": "label_conflict"}
+    assert (dup["kept_id"] == "").all() and len(set(dup["cluster_id"])) == 1
+    assert dup["cosine"].tolist() == pytest.approx([0.99, 0.99], abs=1e-4)
+    assert result.conflict_clusters == 1
+
+
+def test_resolve_clusters_rejects_repeated_ids() -> None:
+    records = frame(record("loc_a"), record("loc_a", year_min=1950))
+    with pytest.raises(ValueError, match="unique"):
+        dedup.resolve_clusters(records, unit([1, 0], [0, 1]), no_pairs(), max_label_disagreement=5)
 
 
 def test_exact_duplicates_with_contradictory_dates_are_dropped() -> None:
