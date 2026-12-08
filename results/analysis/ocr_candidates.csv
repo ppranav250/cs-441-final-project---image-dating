@@ -1,0 +1,39 @@
+id,source,label_year,text,candidate_year,confidence,x,y,w,h,upscale
+loc_2014691415,loc,1913.0,"KONG, LEAQUR 1900)",1900,1.0,0.2805,0.0596,0.2238,0.0342,4
+loc_2016647947,loc,1864.0,уу) 1953р/,1953,0.3,0.1991,0.5959,0.3611,0.0247,4
+loc_2018683992,loc,1897.0,uul.1955г,1955,0.5,0.8047,0.8359,0.1487,0.0391,2
+loc_99613832,loc,1889.0,B3saPheto sod copyright Py Cramlit 1889.,1889,1.0,0.2853,0.8633,0.365,0.0391,2
+loc_99613832,loc,1889.0,"5ea Photo snd cooyright by Grablil, 1889",1889,1.0,0.3052,0.8631,0.3445,0.0309,4
+loc_afc1989022_pfn_b001,loc,1990.0,NATO IL 23 APR 1877,1877,1.0,0.2953,0.5312,0.3523,0.0703,1
+loc_afc1989022_pfn_b001,loc,1990.0,IL. 13 FEB 1920,1920,1.0,0.3575,0.6484,0.2383,0.0547,1
+loc_afc1989022_pfn_b001,loc,1990.0,IL I3 FEB 1920,1920,1.0,0.3605,0.6484,0.2346,0.0497,2
+wikimedia_132495878,wikimedia,1871.0,CHISELHURST. AUGUST. 1871.,1871,1.0,0.25,0.9135,0.5312,0.0144,1
+wikimedia_1445306,wikimedia,1933.0,1933 v.A.Dabl.Wupperta,1933,1.0,0.6931,0.9453,0.2723,0.0469,1
+wikimedia_160773397,wikimedia,1939.0,1938 *,1938,1.0,0.4172,0.875,0.0436,0.0137,4
+wikimedia_160822060,wikimedia,1939.0,1939,1939,1.0,0.4651,0.8219,0.0291,0.0157,4
+wikimedia_162587773,wikimedia,1957.0,"Julу, 1957-",1957,1.0,0.7351,0.5273,0.1689,0.0391,2
+wikimedia_162587773,wikimedia,1957.0,"Jelу, 1957-",1957,1.0,0.7346,0.5229,0.168,0.0449,4
+wikimedia_162588403,wikimedia,1985.0,nother in earty 1985 and subsequently proclaimed our,1985,1.0,0.0449,0.8696,0.8945,0.0284,4
+wikimedia_181087703,wikimedia,1889.0,"Soutwest of Third andJames in July, 1889.",1889,1.0,0.0126,0.9063,0.6569,0.0859,1
+wikimedia_190051273,wikimedia,1864.0,3°Ooae Leck-negemnentao lageplats Dregj w.kuap do 1864,1864,0.3,0.1094,0.0692,0.7891,0.0314,1
+wikimedia_203195203,wikimedia,1981.0,24.03.1981,1981,1.0,0.7898,0.9375,0.2045,0.0469,1
+wikimedia_20339125,wikimedia,1906.0,Tazko. MI-CARSME 1900 - La Reico do Madrid,1900,1.0,0.0,0.965,0.75,0.015,1
+wikimedia_20339125,wikimedia,1906.0,Moso. MI-CAREME 1900 - La Reico de Madria,1900,1.0,0.0,0.9598,0.7542,0.032,2
+wikimedia_20339125,wikimedia,1906.0,l/aso. MI-CARÈME 1900 - La Reico de Madrid,1900,1.0,0.0,0.9589,0.7508,0.0312,4
+wikimedia_54268550,wikimedia,1950.0,1994/95,1994,1.0,0.8125,0.936,0.1016,0.0291,1
+wikimedia_62654895,wikimedia,1918.0,(- 5.1900,1900,0.3,0.0843,0.2331,0.0654,0.0257,4
+wikimedia_63346648,wikimedia,1866.0,Hen Anil Sundberg Sotera tst 1866.,1866,1.0,0.0547,0.9267,0.9062,0.0628,1
+wikimedia_63346648,wikimedia,1866.0,Hen Anil Sundberg. Söteatert 1866.,1866,1.0,0.0537,0.9249,0.912,0.0632,2
+wikimedia_63346648,wikimedia,1866.0,Hen Anil Sundberg Sölea tat 1866.,1866,1.0,0.0547,0.9193,0.91,0.0755,4
+wikimedia_64315358,wikimedia,1887.0,1887,1887,1.0,0.4766,0.0859,0.0755,0.0352,2
+wikimedia_65516572,wikimedia,1945.0,"наn Советского Соода Г К Жуков, 1946 г)",1946,1.0,0.2734,0.9298,0.5625,0.0292,1
+wikimedia_65516572,wikimedia,1945.0,"риат Советского Союза ГК.Жухов, 1946 г",1946,1.0,0.25,0.9282,0.5547,0.0293,4
+wikimedia_68774425,wikimedia,1960.0,1960|,1960,1.0,0.0094,0.4453,0.0519,0.0234,1
+wikimedia_79786247,wikimedia,1910.0,1910,1910,1.0,0.4556,0.7578,0.1,0.0703,1
+wikimedia_81438438,wikimedia,1917.0,1917-18,1917,1.0,0.5464,0.0374,0.2276,0.0375,1
+wikimedia_81438438,wikimedia,1917.0,CABINET 1917~18,1917,1.0,0.25,0.0449,0.5156,0.0281,2
+wikimedia_91219071,wikimedia,1976.0,"CONGRESS ON SEPTEMBER 7,1904.",1904,1.0,0.0223,0.3633,0.4591,0.0312,2
+wikimedia_91219071,wikimedia,1976.0,COMPLETION DATE IS NOVEMBER.1976.,1976,1.0,0.2258,0.5586,0.536,0.0312,2
+wikimedia_91219071,wikimedia,1976.0,THE EXPECTED COMPLETIONDATE IS NOVEMBER.1976.,1976,1.0,0.0246,0.5555,0.7371,0.0401,4
+wikimedia_95838312,wikimedia,1969.0,"JuS - Tuta - Dioi Tain - 8 cusiber 1900,",1900,0.3,0.2367,0.4375,0.426,0.0391,1
+wikimedia_95838312,wikimedia,1969.0,VIA2 -Tute - Toreos Tois - 0 dusiber 1909-,1909,0.3,0.2255,0.4434,0.4407,0.0332,4

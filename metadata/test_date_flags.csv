@@ -1,0 +1,26 @@
+id,label_year,written_years,legible,matches_label,note
+loc_2014691415,1913,,False,False,OCR misread 'League Isld' (League Island); no year
+loc_2016647947,1864,1864,True,True,handwritten mount note; OCR misread
+loc_2018683992,1897,1955;1953,True,False,handwritten archive annotation
+loc_99613832,1889,1889,True,True,printed copyright line
+loc_afc1989022_pfn_b001,1990,1877;1920,True,False,gravestone dates
+wikimedia_132495878,1871,1871,True,True,printed mount caption
+wikimedia_1445306,1933,1933,True,True,printed caption
+wikimedia_160773397,1939,,False,False,caption too small to read by eye; OCR read 1938
+wikimedia_160822060,1939,,False,False,caption too small to read by eye; OCR read 1939
+wikimedia_162587773,1957,1957,True,True,typed label
+wikimedia_162588403,1985,1985,True,True,typed caption
+wikimedia_181087703,1889,1889,True,True,handwritten caption
+wikimedia_190051273,1864,1864,True,True,handwritten caption
+wikimedia_203195203,1981,1981,True,True,printed photographer's date
+wikimedia_20339125,1906,1906,True,True,printed postcard caption; OCR misread as 1900
+wikimedia_54268550,1950,1994,True,False,magazine cover date
+wikimedia_62654895,1918,1918,True,True,typed record card
+wikimedia_63346648,1866,1866,True,True,handwritten mount caption
+wikimedia_64315358,1887,1887,True,True,printed album page
+wikimedia_65516572,1945,1946,True,True,printed portrait caption
+wikimedia_68774425,1960,1960,True,True,typed record card
+wikimedia_79786247,1910,1910,True,True,printed cover
+wikimedia_81438438,1917,1917,True,True,printed header '1917-18'
+wikimedia_91219071,1976,1964;1976,True,True,sign text
+wikimedia_95838312,1969,1969,True,True,typed press caption
