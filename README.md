@@ -50,3 +50,9 @@ Per decade, source and split: [`metadata/dataset_summary.csv`](metadata/dataset_
 ## Results
 
 _Pending. Models are selected on validation; each final model is evaluated on test once._
+
+Human baseline: one person, 100 test photos (stratified by decade, `results/human_baseline/`).
+
+| Model | MAE (yr) [95% CI] | Within ±10 yr | Decade acc. |
+|---|---|---|---|
+| Human | 21.4 [17.8, 25.4] | 36% | 25% |

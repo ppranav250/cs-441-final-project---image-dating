@@ -18,8 +18,8 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 - [x] **STOP: owner reviews counts and preview sheet** (approved)
 
 ## Stage 2: Human baseline tool
-- [ ] Local page: 100 test photos one at a time, no metadata, year guesses saved to CSV
-- [ ] **STOP: owner makes guesses**
+- [x] Local page: 100 test photos one at a time, no metadata, year guesses saved to CSV
+- [x] **STOP: owner makes guesses** (100/100)
 
 ## Stage 3: Baselines
 ## Stage 4: Fine-tuning experiments
