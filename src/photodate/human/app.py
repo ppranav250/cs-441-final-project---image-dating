@@ -10,7 +10,7 @@ Standard library only (``http.server``). Routes:
 
 Nothing that identifies a photo (id, source, title, label) ever reaches the
 client: photos are addressed by sample position only, their embedded comments
-are stripped (``photodate.human.jpeg``) and responses carry no file names or
+are stripped (``photodate.data.jpeg``) and responses carry no file names or
 validators. Requests must name this server in ``Host`` (blocks DNS rebinding)
 and POSTs must be JSON (a cross-site form cannot send that without a CORS
 preflight, which this server never grants).
@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urlsplit
 
-from photodate.human.jpeg import strip_metadata
+from photodate.data.jpeg import strip_metadata
 from photodate.human.store import GuessError, GuessStore, Progress
 
 log = logging.getLogger(__name__)

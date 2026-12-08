@@ -93,7 +93,9 @@ def process_image(raw: bytes, cfg: ImageConfig) -> tuple[Image.Image, tuple[int,
 def save_jpeg_atomic(img: Image.Image, dest: Path, quality: int) -> str:
     """Write ``img`` as JPEG via a temp file + rename; return sha256 of the bytes."""
     buffer = io.BytesIO()
-    img.save(buffer, format="JPEG", quality=quality, optimize=True, progressive=True)
+    # comment=b"": Pillow otherwise copies the source JPEG comment (often a
+    # caption with a date) into the output; saved images carry pixels only.
+    img.save(buffer, format="JPEG", quality=quality, optimize=True, progressive=True, comment=b"")
     data = buffer.getvalue()
     dest.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=".tmp-", suffix=".jpg")

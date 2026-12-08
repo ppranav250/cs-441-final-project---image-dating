@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from photodate.human.jpeg import strip_metadata
+from photodate.data.jpeg import strip_metadata
 from photodate.human.store import GuessError, GuessStore
 
 IDS = ["p0", "p1", "p2", "p3"]

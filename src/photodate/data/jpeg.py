@@ -1,15 +1,22 @@
 """Lossless removal of embedded text from JPEG files.
 
-Some processed images still carry the source file's JPEG comment (COM
-segment), e.g. a catalogue caption with a place and year. Browsers never show
-it, but the human baseline must not hand out anything beyond pixels, so
-served bytes drop every COM and APPn segment except those needed to decode
-the image correctly: APP0 (JFIF), APP2 (ICC colour profile) and APP14 (Adobe
-colour transform). Entropy-coded data is copied untouched, so pixels are
-identical.
+Images saved before ``photodate.data.images`` stopped copying source
+comments can carry the source file's JPEG comment (COM segment), e.g. a
+catalogue caption with a place and year. ``strip_metadata`` drops every COM and
+APPn segment except those needed to decode the image correctly: APP0 (JFIF),
+APP2 (ICC colour profile) and APP14 (Adobe colour transform). Entropy-coded
+data is copied untouched, so pixels are identical. The human baseline strips
+served bytes with it, and ``strip_file`` cleans a saved image in place.
 """
 
 from __future__ import annotations
+
+import hashlib
+import io
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
 
 _SOI = b"\xff\xd8"
 _SOS = 0xDA
@@ -52,3 +59,25 @@ def strip_metadata(data: bytes) -> bytes:
         if not drop:
             out += data[pos:end]
         pos = end
+
+
+def _pixels(data: bytes) -> np.ndarray:
+    with Image.open(io.BytesIO(data)) as im:
+        return np.asarray(im.convert("RGB"))
+
+
+def strip_file(path: Path) -> tuple[bool, str]:
+    """Strip ``path`` in place (atomically); return ``(changed, sha256 of the file)``.
+
+    Raises ``ValueError`` if the stripped image would decode to different pixels.
+    """
+    data = path.read_bytes()
+    clean = strip_metadata(data)
+    if clean == data:
+        return False, hashlib.sha256(data).hexdigest()
+    if not np.array_equal(_pixels(clean), _pixels(data)):
+        raise ValueError(f"stripping {path} would change its pixels")
+    tmp = path.with_name(f".{path.name}.strip.tmp")
+    tmp.write_bytes(clean)
+    tmp.replace(path)
+    return True, hashlib.sha256(clean).hexdigest()

@@ -65,3 +65,12 @@ def test_garbage_bytes_rejected(tmp_path: Path) -> None:
     with pytest.raises(ImageRejectedError) as exc:
         process_and_save(b"<html>not an image</html>", tmp_path / "g.jpg", CFG)
     assert exc.value.reason == "undecodable"
+
+
+def test_source_jpeg_comment_is_not_copied(tmp_path: Path) -> None:
+    buffer = io.BytesIO()
+    Image.new("RGB", (400, 300), (120, 80, 40)).save(buffer, "JPEG", comment=b"Caption, 1888")
+    dest = tmp_path / "out.jpg"
+    process_and_save(buffer.getvalue(), dest, CFG)
+    data = dest.read_bytes()
+    assert b"1888" not in data and b"\xff\xfe" not in data.split(b"\xff\xda")[0]

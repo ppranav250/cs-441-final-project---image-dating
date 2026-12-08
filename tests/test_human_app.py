@@ -21,8 +21,8 @@ import pytest
 from PIL import Image
 
 from photodate import paths
+from photodate.data.jpeg import strip_metadata
 from photodate.human.app import BaselineApp, BaselineServer, content_security_policy, load_page
-from photodate.human.jpeg import strip_metadata
 from photodate.human.sampling import write_sample
 from photodate.human.store import GuessStore
 
