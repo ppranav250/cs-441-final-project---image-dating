@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
@@ -124,3 +125,19 @@ def load_yaml(path: Path) -> dict[str, object]:
 def load_data_config(path: Path | None = None) -> DataConfig:
     """Load and validate ``configs/data.yaml`` (or an explicit path)."""
     return DataConfig.model_validate(load_yaml(path or CONFIG_DIR / "data.yaml"))
+
+
+class HumanBaselineConfig(_Strict):
+    """``configs/human_baseline.yaml``: the Stage 2 human-baseline tool."""
+
+    n_photos: int = Field(gt=0)
+    seed: int
+    # Loopback only: the tool serves test-set photos and accepts writes.
+    host: Literal["127.0.0.1"]
+    port: int = Field(ge=1, le=65535)
+
+
+@lru_cache(maxsize=4)
+def load_human_baseline_config(path: Path | None = None) -> HumanBaselineConfig:
+    """Load and validate ``configs/human_baseline.yaml`` (or an explicit path)."""
+    return HumanBaselineConfig.model_validate(load_yaml(path or CONFIG_DIR / "human_baseline.yaml"))

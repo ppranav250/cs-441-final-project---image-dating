@@ -1,0 +1,10 @@
+# Stage 2 human baseline: the project owner dates test photos by eye
+# (scripts/06_human_baseline.py). Valid guesses are labels.min_year..max_year
+# from data.yaml. Changing n_photos or seed draws a different sample; delete
+# results/human_baseline/ to start over.
+
+n_photos: 100     # drawn from split == "test", stratified by decade
+seed: 441         # sample selection and presentation order
+# The server is for one local user and never listens beyond loopback.
+host: "127.0.0.1"
+port: 8441

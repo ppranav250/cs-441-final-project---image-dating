@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Date the photo</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ecebe8;
+    --fg: #262626;
+    --muted: #77736c;
+    --line: #c9c5be;
+    --field: #ffffff;
+    --accent: #3f5a73;
+    --error: #9b3b2f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #2b2b2a;
+      --fg: #ecebe8;
+      --muted: #a29e96;
+      --line: #55524d;
+      --field: #1f1f1e;
+      --accent: #9db7cf;
+      --error: #e29a8f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  header {
+    width: min(94vw, 960px);
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 0 6px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  main {
+    flex: 1;
+    width: min(94vw, 960px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 24px;
+  }
+  .frame {
+    position: relative;
+    width: 100%;
+    height: min(68vh, 760px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;    /* scale the 256 px images up to fill the frame */
+    user-select: none;
+  }
+  .frame p { color: var(--muted); margin: 0; }
+  form { display: flex; gap: 10px; align-items: center; }
+  input {
+    width: 6ch;
+    padding: 8px 10px;
+    font: inherit;
+    font-size: 1.6rem;
+    text-align: center;
+    letter-spacing: 0.05em;
+    color: var(--fg);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 10px 16px;
+    font: inherit;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .hint { color: var(--muted); font-size: 0.875rem; margin: 0; text-align: center; }
+  .message { min-height: 1.4em; margin: 0; color: var(--error); font-size: 0.95rem; }
+  .done { margin: auto; text-align: center; }
+  .done h1 { font-weight: 500; font-size: 1.6rem; margin: 0 0 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header><span id="progress" aria-label="Photos answered"></span></header>
+
+<main id="task" hidden>
+  <div class="frame">
+    <p id="loading">Loading…</p>
+    <img id="photo" alt="Photograph to date" draggable="false" hidden>
+    <div id="load-error" hidden>
+      <p>The photo could not be loaded.</p>
+      <button type="button" id="retry">Try again</button>
+    </div>
+  </div>
+  <form id="guess-form" autocomplete="off" novalidate>
+    <input id="year" name="year" type="text" inputmode="numeric" maxlength="4"
+           aria-label="Year" aria-describedby="hint" autofocus>
+    <button type="submit" id="submit" class="primary" disabled>Save</button>
+    <button type="button" id="undo" title="Undo the last guess (Ctrl+Z / Cmd+Z when the box is empty)" disabled>Undo</button>
+  </form>
+  <p class="message" id="message" role="status" aria-live="polite"></p>
+  <p class="hint" id="hint"></p>
+</main>
+
+<section class="done" id="done" hidden>
+  <h1 id="done-text"></h1>
+  <button type="button" id="done-undo">Undo the last guess</button>
+</section>
+
+<script>
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ui = {
+    progress: $("progress"), task: $("task"), done: $("done"), doneText: $("done-text"),
+    doneUndo: $("done-undo"), photo: $("photo"), loading: $("loading"),
+    loadError: $("load-error"), retry: $("retry"), form: $("guess-form"), year: $("year"),
+    submit: $("submit"), undo: $("undo"), message: $("message"), hint: $("hint"),
+  };
+  let state = null;     // last /api/state payload
+  let current = null;   // index of the photo on screen
+  let ready = false;    // photo loaded, so a guess may be submitted
+  let busy = false;     // a request is in flight
+  let loadToken = 0;    // ignores stale image events after a newer load
+
+  async function api(path, body) {
+    const init = body === undefined
+      ? { cache: "no-store" }
+      : { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body), cache: "no-store" };
+    let response;
+    try {
+      response = await fetch(path, init);
+    } catch {
+      throw new Error("Cannot reach the server. Is it still running?");
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+    return data;
+  }
+
+  function say(text) { ui.message.textContent = text; }
+
+  function setControls() {
+    ui.submit.disabled = !ready || busy;
+    const canUndo = !busy && state !== null && state.answered > 0;
+    ui.undo.disabled = !canUndo;
+    ui.doneUndo.disabled = !canUndo;
+  }
+
+  function loadPhoto(index) {
+    current = index;
+    ready = false;
+    const token = ++loadToken;
+    ui.photo.hidden = true;
+    ui.loadError.hidden = true;
+    ui.loading.hidden = false;
+    ui.photo.onload = () => {
+      if (token !== loadToken) return;
+      ready = true;
+      ui.loading.hidden = true;
+      ui.photo.hidden = false;
+      setControls();
+      ui.year.focus();
+    };
+    ui.photo.onerror = () => {
+      if (token !== loadToken) return;
+      ui.loading.hidden = true;
+      ui.loadError.hidden = false;
+      setControls();
+    };
+    // A fresh URL per load: the browser refetches, and the server times each viewing.
+    ui.photo.src = `/photo/${index}?v=${token}`;
+    setControls();
+  }
+
+  function render(next, { reload = false, prefill = "" } = {}) {
+    state = next;
+    ui.progress.textContent = `${state.answered} / ${state.total}`;
+    ui.hint.textContent =
+      `A year from ${state.min_year} to ${state.max_year}. Enter saves; Undo fixes the last guess.`;
+    if (state.next === null) {
+      current = null;
+      ready = false;
+      ui.task.hidden = true;
+      ui.done.hidden = false;
+      ui.doneText.textContent =
+        `Done: ${state.answered} guess${state.answered === 1 ? "" : "es"} saved`;
+    } else {
+      ui.done.hidden = true;
+      ui.task.hidden = false;
+      if (reload || state.next !== current) loadPhoto(state.next);
+      ui.year.value = prefill;
+      ui.year.focus();
+      ui.year.select();
+    }
+    setControls();
+  }
+
+  function parseYear(text) {
+    const value = text.trim();
+    if (!/^[0-9]{4}$/.test(value)) return null;
+    const year = Number(value);
+    return year >= state.min_year && year <= state.max_year ? year : null;
+  }
+
+  async function submitGuess(event) {
+    event.preventDefault();
+    if (!ready || busy) return;
+    const year = parseYear(ui.year.value);
+    if (year === null) {
+      say(`Enter a year from ${state.min_year} to ${state.max_year}.`);
+      ui.year.select();
+      return;
+    }
+    busy = true;
+    setControls();
+    try {
+      const next = await api("/api/guess", { index: current, year });
+      say("");
+      busy = false;
+      render(next);
+    } catch (error) {
+      say(error.message);
+    } finally {
+      busy = false;
+      setControls();
+    }
+  }
+
+  async function undo() {
+    if (busy || state === null || state.answered === 0) return;
+    busy = true;
+    setControls();
+    try {
+      const result = await api("/api/undo", {});
+      say("");
+      busy = false;
+      // Offer the undone year for correction if that photo is the one shown next.
+      const undone = result.undone;
+      const prefill = undone !== null && undone.index === result.next ? String(undone.year) : "";
+      render(result, { reload: true, prefill });
+    } catch (error) {
+      say(error.message);
+    } finally {
+      busy = false;
+      setControls();
+    }
+  }
+
+  ui.form.addEventListener("submit", submitGuess);
+  ui.undo.addEventListener("click", undo);
+  ui.doneUndo.addEventListener("click", undo);
+  ui.retry.addEventListener("click", () => { if (current !== null) loadPhoto(current); });
+  ui.year.addEventListener("input", () => say(""));
+  document.addEventListener("keydown", (event) => {
+    const isUndo = (event.ctrlKey || event.metaKey) && !event.shiftKey &&
+      event.key.toLowerCase() === "z";
+    // Leave the browser's own text undo alone while the box has text in it.
+    if (isUndo && (ui.task.hidden || ui.year.value === "")) {
+      event.preventDefault();
+      undo();
+    }
+  });
+
+  api("/api/state").then(render).catch((error) => {
+    ui.task.hidden = false;
+    ui.loading.hidden = true;
+    say(error.message);
+  });
+})();
+</script>
+</body>
+</html>

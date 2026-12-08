@@ -25,10 +25,22 @@ IMAGES_DIR = DATA_DIR / "images"  # images/<source>/<id>.jpg, 256px short side
 CACHE_DIR = DATA_DIR / "cache"  # raw API responses, resumable-download state
 EMBEDDINGS_DIR = DATA_DIR / "embeddings"  # CLIP features (.npy) keyed by photo id
 
+HUMAN_BASELINE_DIR = RESULTS_DIR / "human_baseline"  # Stage 2 human baseline outputs
+
 
 def image_path(source: str, photo_id: str) -> Path:
     """Where the processed JPEG for ``photo_id`` from ``source`` is stored."""
     return IMAGES_DIR / source / f"{photo_id}.jpg"
+
+
+def human_sample_path(directory: Path = HUMAN_BASELINE_DIR) -> Path:
+    """The persisted human-baseline sample: columns ``order, photo_id``."""
+    return directory / "sample.csv"
+
+
+def human_guesses_path(directory: Path = HUMAN_BASELINE_DIR) -> Path:
+    """The human-baseline guesses: columns ``order, photo_id, guess_year, seconds``."""
+    return directory / "guesses.csv"
 
 
 def ensure_dirs() -> None:
