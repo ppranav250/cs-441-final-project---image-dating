@@ -10,6 +10,8 @@
 *.npz
 *.faiss
 *.index
+# intermediate: photos.csv carries the same rows plus the split
+/metadata/pool.csv
 
 # --- Python / tooling --------------------------------------------------------
 .venv/

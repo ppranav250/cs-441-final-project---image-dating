@@ -84,6 +84,7 @@ class DedupConfig(_Strict):
 class SplitConfig(_Strict):
     test_per_decade_max: int = Field(gt=0)
     test_per_decade_min: int = Field(gt=0)
+    test_max_fraction: float = Field(gt=0, lt=1)
     val_fraction: float = Field(gt=0, lt=1)
 
     @model_validator(mode="after")

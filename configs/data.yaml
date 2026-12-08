@@ -60,5 +60,8 @@ dedup:
 split:
   # Test set: up to this many photos per decade (fewer if the decade is small).
   test_per_decade_max: 100
-  test_per_decade_min: 75
+  test_per_decade_min: 75  # decades below this are reported, not padded
+  # ...but never more than this fraction of a decade, so sparse decades keep
+  # most of their photos for training.
+  test_max_fraction: 0.25
   val_fraction: 0.10       # of what remains after test is drawn
