@@ -29,10 +29,13 @@ download:
 
 sources:
   loc:
-    # loc.gov JSON API. Published limits are ~20 req / 10 s for search
-    # endpoints; we stay well under that.
     api_base: "https://www.loc.gov"
-    min_interval_s: 0.6
+    # JSON API: 20 req/min; exceeding it blocks the client for 1 h.
+    min_interval_s: 3.5
+    image_workers: 4
+    # Soft cap: one collection fills at most this share of a decade while
+    # other collections still have supply.
+    max_collection_share: 0.4
   wikimedia:
     api_base: "https://commons.wikimedia.org/w/api.php"
     min_interval_s: 0.25

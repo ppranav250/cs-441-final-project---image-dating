@@ -1,0 +1,797 @@
+{
+ "pagination": {
+  "current": 1,
+  "next": "https://www.loc.gov/photos/?sp=2",
+  "of": 14,
+  "perpage": 100
+ },
+ "results": [
+  {
+   "id": "http://www.loc.gov/item/2016833508/",
+   "url": "https://www.loc.gov/item/2016833508/",
+   "title": "Mr. Addison Southard, 10/7/22",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167_150px.jpg#h=150&w=123",
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167t.gif#h=150&w=123",
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167r.jpg#h=640&w=523",
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167v.jpg#h=1024&w=837"
+   ],
+   "group": [
+    "npco",
+    "catalog-split-04",
+    "catalog",
+    "national-photo-company",
+    "main-catalog-split-04",
+    "main-catalog"
+   ],
+   "partof": [
+    "prints and photographs division",
+    "national photo company collection",
+    "prints & photographs online catalog (library of congress)",
+    "catalog"
+   ],
+   "date": "1922-01-01",
+   "dates": [
+    "1922"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Mr. Addison Southard, 10/7/22",
+    "date": "[19]22 October 7.",
+    "created_published_date": "[19]22 October 7.",
+    "created_published": "[19]22 October 7.",
+    "genre": [
+     "Glass negatives"
+    ],
+    "medium": [
+     "1 negative : glass ; 4 x 5 in. or smaller"
+    ],
+    "medium_brief": "1 negative :",
+    "formats": [
+     {
+      "link": "//www.loc.gov/pictures/related/?fi=format&q=Glass%20negatives.&co=npco",
+      "title": "Glass negatives."
+     }
+    ],
+    "part_of": "National Photo Company Collection (Library of Congress)",
+    "source_collection": [
+     "National Photo Company Collection (Library of Congress)"
+    ],
+    "rights_advisory": "No known restrictions on publication. For more information, see National Photo Company Collection - Rights and Restrictions Information https://www.loc.gov/rr/print/res/275_npco.html",
+    "rights_information": "No known restrictions on publication. For more information, see National Photo Company Collection - Rights and Restrictions Information https://www.loc.gov/rr/print/res/275_npco.html"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2018667053/",
+   "url": "https://www.loc.gov/item/2018667053/",
+   "title": "[District of Columbia. Officers and men of Company F, 3d Massachusetts Heavy Artillery, in Fort Stevens]",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/04200/04232_150px.jpg#h=121&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/04200/04232t.gif#h=121&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/04200/04232r.jpg#h=518&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/04200/04232v.jpg#h=829&w=1024"
+   ],
+   "group": [
+    "cwp",
+    "catalog-split-06",
+    "catalog",
+    "civil-war-glass-negatives",
+    "main-catalog-split-06",
+    "main-catalog"
+   ],
+   "partof": [
+    "civil war glass negatives and related prints",
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)",
+    "american memory",
+    "lot 4166",
+    "catalog",
+    "civil war"
+   ],
+   "date": "1865",
+   "dates": [
+    "1865"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "[District of Columbia. Officers and men of Company F, 3d Massachusetts Heavy Artillery, in Fort Stevens]",
+    "date": "1865 August.",
+    "created_published_date": "1865 August.",
+    "created_published": "1865 August.",
+    "genre": [
+     "Wet collodion negatives"
+    ],
+    "medium": [
+     "1 negative : glass, wet collodion."
+    ],
+    "medium_brief": "1 negative :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Wet%20collodion%20negatives.&co=cwp",
+      "title": "Wet collodion negatives."
+     }
+    ],
+    "part_of": "Civil war photographs, 1861-1865 (Library of Congress)",
+    "source_collection": [
+     "Civil war photographs, 1861-1865 (Library of Congress)"
+    ],
+    "rights_advisory": "No known restrictions on publication. For information, see \"Civil war photographs, 1861-1865,\" https://www.loc.gov/rr/print/res/120_cwar.html",
+    "rights_information": "No known restrictions on publication. For information, see \"Civil war photographs, 1861-1865,\" https://www.loc.gov/rr/print/res/120_cwar.html"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2007685833/",
+   "url": "https://www.loc.gov/item/2007685833/",
+   "title": "High Bridge crossing the Appomattox, near Farmville, on South Side Railroad, Va.",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/12600/12619_150px.jpg#h=117&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/12600/12619t.gif#h=117&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/12600/12619r.jpg#h=499&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/12600/12619v.jpg#h=798&w=1024"
+   ],
+   "group": [
+    "cph",
+    "catalog-split-10",
+    "catalog",
+    "miscellaneous-items-high-demand",
+    "main-catalog-split-10",
+    "main-catalog"
+   ],
+   "partof": [
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)",
+    "catalog",
+    "miscellaneous items in high demand",
+    "civil war"
+   ],
+   "date": "1865-01-01",
+   "dates": [
+    "1865"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "High Bridge crossing the Appomattox, near Farmville, on South Side Railroad, Va.",
+    "date": "1865, c1865.",
+    "created_published_date": "1865, c1865.",
+    "created_published": "1865, c1865.",
+    "genre": [
+     "Book illustrations--1860-1870",
+     "Albumen prints--1860-1870"
+    ],
+    "medium": [
+     "1 photographic print : albumen."
+    ],
+    "medium_brief": "1 photographic print :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Albumen%20prints--1860-1870.&co=cph",
+      "title": "Albumen prints--1860-1870."
+     },
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Book%20illustrations--1860-1870.&co=cph",
+      "title": "Book illustrations--1860-1870."
+     }
+    ],
+    "rights_advisory": "No known restrictions on publication.",
+    "rights_information": "No known restrictions on publication."
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2018672101/",
+   "url": "https://www.loc.gov/item/2018672101/",
+   "title": "Petersburg, Virginia. View of mills",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/00600/00611_150px.jpg#h=63&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/00600/00611t.gif#h=63&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/00600/00611r.jpg#h=269&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpb/00600/00611v.jpg#h=430&w=1024"
+   ],
+   "group": [
+    "cwp",
+    "catalog-split-12",
+    "catalog",
+    "civil-war-glass-negatives",
+    "main-catalog-split-12",
+    "main-catalog"
+   ],
+   "partof": [
+    "civil war glass negatives and related prints",
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)",
+    "american memory",
+    "catalog",
+    "civil war"
+   ],
+   "date": "1865",
+   "dates": [
+    "1865"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Petersburg, Virginia. View of mills",
+    "date": "1865 May.",
+    "created_published_date": "1865 May.",
+    "created_published": "1865 May.",
+    "genre": [
+     "Glass negatives--1860-1870",
+     "Stereographs--1860-1870"
+    ],
+    "medium": [
+     "1 negative : glass, stereograph, wet collodion ; 4 x 10 in."
+    ],
+    "medium_brief": "1 negative :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Glass%20negatives--1860-1870.&co=cwp",
+      "title": "Glass negatives--1860-1870."
+     },
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Stereographs--1860-1870.&co=cwp",
+      "title": "Stereographs--1860-1870."
+     }
+    ],
+    "part_of": "Civil war photographs, 1861-1865 (Library of Congress)",
+    "source_collection": [
+     "Civil war photographs, 1861-1865 (Library of Congress)"
+    ],
+    "rights_advisory": "No known restrictions on publication. For information, see \"Civil war photographs, 1861-1865,\" https://www.loc.gov/rr/print/res/120_cwar.html",
+    "rights_information": "No known restrictions on publication. For information, see \"Civil war photographs, 1861-1865,\" https://www.loc.gov/rr/print/res/120_cwar.html"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/99614004/",
+   "url": "https://www.loc.gov/item/99614004/",
+   "title": "Scenes in and around the old penitentiary, Washington D.C., on the day of the execution of the conspirators...",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/cph/3a00000/3a09000/3a09600/3a09618_150px.jpg#h=150&w=105",
+    "https://tile.loc.gov/storage-services/service/pnp/cph/3a00000/3a09000/3a09600/3a09618t.gif#h=150&w=105",
+    "https://tile.loc.gov/storage-services/service/pnp/cph/3a00000/3a09000/3a09600/3a09618r.jpg#h=640&w=447"
+   ],
+   "group": [
+    "cph",
+    "catalog-split-01",
+    "catalog",
+    "miscellaneous-items-high-demand",
+    "main-catalog-split-01",
+    "main-catalog"
+   ],
+   "partof": [
+    "catalog",
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)",
+    "miscellaneous items in high demand"
+   ],
+   "date": "1865-01-01",
+   "dates": [
+    "1865"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Scenes in and around the old penitentiary, Washington D.C., on the day of the execution of the conspirators...",
+    "date": "1865.",
+    "created_published_date": "1865.",
+    "created_published": "1865.",
+    "medium": [
+     "1 print : wood engraving."
+    ],
+    "medium_brief": "1 print :",
+    "rights_advisory": "No known restrictions on publication.",
+    "rights_information": "No known restrictions on publication."
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/93504421/",
+   "url": "https://www.loc.gov/item/93504421/",
+   "title": "The grand review at Washington May 23th 1865 The glorious Army of the Potomac passing the head stand /",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/pga/08100/08138_150px.jpg#h=100&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/pga/08100/08138r.jpg#h=426&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/pga/08100/08138v.jpg#h=682&w=1024"
+   ],
+   "group": [
+    "pga",
+    "catalog-split-12",
+    "catalog",
+    "popular-graphic-arts",
+    "main-catalog-split-12",
+    "main-catalog"
+   ],
+   "partof": [
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)",
+    "popular graphic arts",
+    "catalog",
+    "civil war"
+   ],
+   "date": "1865-01-01",
+   "dates": [
+    "1865"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "The grand review at Washington May 23th 1865 The glorious Army of the Potomac passing the head stand /",
+    "date": "c1865.",
+    "created_published_date": "c1865.",
+    "created_published": "Washington, D.C. : Published by C. Bohn, c1865.",
+    "genre": [
+     "Lithographs--Color--1860-1870"
+    ],
+    "medium": [
+     "1 print : lithograph, color."
+    ],
+    "medium_brief": "1 print :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Lithographs--Color--1860-1870.&co=pga",
+      "title": "Lithographs--Color--1860-1870."
+     }
+    ],
+    "rights_advisory": "No known restrictions on publication.",
+    "rights_information": "No known restrictions on publication."
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2017895338/",
+   "url": "https://www.loc.gov/item/2017895338/",
+   "title": "Haskell, Hon. Dudley of Kansas",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/cwpbh/05000/05097_150px.jpg#h=120&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpbh/05000/05097t.gif#h=120&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpbh/05000/05097r.jpg#h=511&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/cwpbh/05000/05097v.jpg#h=817&w=1024"
+   ],
+   "group": [
+    "brhc",
+    "catalog-split-14",
+    "catalog",
+    "brady-handy",
+    "main-catalog-split-14"
+   ],
+   "partof": [
+    "catalog",
+    "brady-handy collection",
+    "prints and photographs division"
+   ],
+   "date": "1865",
+   "dates": [
+    "1865"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Haskell, Hon. Dudley of Kansas",
+    "date": "[between 1865 and 1880]",
+    "created_published_date": "[between 1865 and 1880]",
+    "created_published": "[between 1865 and 1880]",
+    "genre": [
+     "Portrait photographs--1860-1880",
+     "Glass negatives--1860-1880"
+    ],
+    "medium": [
+     "1 negative : glass, wet collodion."
+    ],
+    "medium_brief": "1 negative :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Glass%20negatives--1860-1880.&co=brhc",
+      "title": "Glass negatives--1860-1880."
+     },
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Portrait%20photographs--1860-1880.&co=brhc",
+      "title": "Portrait photographs--1860-1880."
+     }
+    ],
+    "part_of": "Brady-Handy photograph collection",
+    "source_collection": [
+     "Brady-Handy photograph collection"
+    ],
+    "rights_advisory": "No known restrictions on publication. For information, see \"Brady-Handy photograph collection,\" https://www.loc.gov/rr/print/res/389_bhan.html",
+    "rights_information": "No known restrictions on publication. For information, see \"Brady-Handy photograph collection,\" https://www.loc.gov/rr/print/res/389_bhan.html"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2019703206/",
+   "url": "https://www.loc.gov/item/2019703206/",
+   "title": "Aerial photos, Sea of Galilee & Jerus. [i.e., Jerusalem], Jordan R. [i.e., River], Amman",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/matpc/13600/13631_150px.jpg#h=107&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/matpc/13600/13631t.gif#h=107&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/matpc/13600/13631r.jpg#h=456&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/matpc/13600/13631v.jpg#h=729&w=1024"
+   ],
+   "group": [
+    "matpc",
+    "catalog-split-14",
+    "catalog",
+    "g-eric-edith-matson",
+    "main-catalog-split-14",
+    "main-catalog"
+   ],
+   "partof": [
+    "matson (g. eric and edith) photograph collection",
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)",
+    "catalog"
+   ],
+   "date": "1925-01-01",
+   "dates": [
+    "1925"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Aerial photos, Sea of Galilee & Jerus. [i.e., Jerusalem], Jordan R. [i.e., River], Amman",
+    "date": "[approximately 1925 to 1946]",
+    "created_published_date": "[approximately 1925 to 1946]",
+    "created_published": "[approximately 1925 to 1946]",
+    "genre": [
+     "Nitrate negatives"
+    ],
+    "medium": [
+     "1 negative : nitrate ; 4 x 5 in."
+    ],
+    "medium_brief": "1 negative :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Nitrate%20negatives.&co=matpc",
+      "title": "Nitrate negatives."
+     }
+    ],
+    "part_of": "Matson photograph collection",
+    "source_collection": [
+     "Matson photograph collection"
+    ],
+    "rights_advisory": "No known restrictions on publication. For information see: \"G. Eric and Edith Matson Photograph Collection,\" https://hdl.loc.gov/loc.pnp/res.258.mats",
+    "rights_information": "No known restrictions on publication. For information see: \"G. Eric and Edith Matson Photograph Collection,\" https://hdl.loc.gov/loc.pnp/res.258.mats"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2018687095/",
+   "url": "https://www.loc.gov/item/2018687095/",
+   "title": "Otdykh. Krasnai︠a︡ gorka",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/public:gdc:2018687095:wkm0024_00703u/full/pct:12.5/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/public:gdc:2018687095:wkm0024_00703u/full/pct:12.5/0/default.jpg#h=260&w=356",
+    "https://tile.loc.gov/image-services/iiif/public:gdc:2018687095:wkm0024_00703u/full/pct:25.0/0/default.jpg#h=520&w=713",
+    "https://tile.loc.gov/image-services/iiif/public:gdc:2018687095:wkm0024_00703u/full/pct:50.0/0/default.jpg#h=1041&w=1427",
+    "https://tile.loc.gov/image-services/iiif/public:gdc:2018687095:wkm0024_00703u/full/pct:100.0/0/default.jpg#h=2082&w=2854"
+   ],
+   "group": [
+    "paprika-gdc",
+    "catalog-split-14",
+    "catalog",
+    "main-catalog-split-14"
+   ],
+   "partof": [
+    "kemerovo oblast museum of regional history and folklife",
+    "catalog",
+    "meeting of frontiers",
+    "world digital library",
+    "general collections",
+    "documents and photographs from the kuzbass autonomous industrial society"
+   ],
+   "date": "1925",
+   "dates": [
+    "1925"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Otdykh. Krasnai︠a︡ gorka",
+    "date": "1925",
+    "created_published": [
+     "[place of publication not identified] : [publisher not identified], okti︠a︡br' 1925 g."
+    ],
+    "medium": [
+     "1 photograph : 5.8 x 8.2 cm ; photo paper, photographic print."
+    ],
+    "source_collection": [
+     "Documents and Photographs from the Kuzbass Autonomous Industrial Society"
+    ]
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2010715714/",
+   "url": "https://www.loc.gov/item/2010715714/",
+   "title": "The shabby man",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/cai/2a12000/2a12300/2a12366_150px.jpg#h=114&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cai/2a12000/2a12300/2a12366t.gif#h=114&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/cai/2a12000/2a12300/2a12366r.jpg#h=488&w=640"
+   ],
+   "group": [
+    "catalog-split-12",
+    "catalog",
+    "cai",
+    "main-catalog-split-12",
+    "cabinet-of-american-illustration"
+   ],
+   "partof": [
+    "cabinet of american illustration",
+    "prints and photographs division",
+    "catalog"
+   ],
+   "date": "1925",
+   "dates": [
+    "1925"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "The shabby man",
+    "date": "1925",
+    "created_published_date": "[1925?]",
+    "created_published": [
+     "[1925?]"
+    ],
+    "genre": [
+     "Book illustrations",
+     "Drawings"
+    ],
+    "medium": [
+     "1 drawing : pen and ink."
+    ],
+    "medium_brief": "1 drawing :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Book%20illustrations.&co=cai",
+      "title": "Book illustrations."
+     },
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Drawings.&co=cai",
+      "title": "Drawings."
+     }
+    ],
+    "part_of": "Cabinet of American illustration (Library of Congress)",
+    "source_collection": [
+     "Cabinet of American illustration (Library of Congress)"
+    ],
+    "rights_advisory": [
+     "No known restrictions on publication. For information see \"Cabinet of American Illustration,\" https://www.loc.gov/rr/print/res/111_cai.html"
+    ],
+    "rights_information": "No known restrictions on publication. For information see \"Cabinet of American Illustration,\" https://www.loc.gov/rr/print/res/111_cai.html"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2020729798/",
+   "url": "https://www.loc.gov/item/2020729798/",
+   "title": "Burt Bacharach, composer, song writer, rehearsal, L.I., N.Y.",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/gtfy/00200/00257_150px.jpg#h=150&w=102",
+    "https://tile.loc.gov/storage-services/service/pnp/gtfy/00200/00257r.jpg#h=640&w=433",
+    "https://tile.loc.gov/storage-services/service/pnp/gtfy/00200/00257v.jpg#h=1024&w=694"
+   ],
+   "group": [
+    "pp_other",
+    "catalog-split-14",
+    "catalog",
+    "prints-and-photographs-other",
+    "main-catalog-split-14"
+   ],
+   "partof": [
+    "catalog",
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)"
+   ],
+   "date": "1975",
+   "dates": [
+    "1975"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Burt Bacharach, composer, song writer, rehearsal, L.I., N.Y.",
+    "date": "[1975]",
+    "created_published_date": "[1975]",
+    "created_published": "[1975]",
+    "genre": [
+     "Slides--Color--1970-1980"
+    ],
+    "medium": [
+     "1 photograph : color transparency ; 35mm (slide format)"
+    ],
+    "medium_brief": "1 photograph :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Slides--Color--1970-1980.",
+      "title": "Slides--Color--1970-1980."
+     }
+    ],
+    "part_of": "Bernard Gotfryd photograph collection (Library of Congress)",
+    "source_collection": [
+     "Bernard Gotfryd photograph collection (Library of Congress)"
+    ],
+    "rights_advisory": "No known restrictions on publication. For information see \"Bernard Gotfryd,\"  https://hdl.loc.gov/loc.pnp/res.592.gotf",
+    "rights_information": "No known restrictions on publication. For information see \"Bernard Gotfryd,\"  https://hdl.loc.gov/loc.pnp/res.592.gotf"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/cmns000354/",
+   "url": "https://www.loc.gov/item/cmns000354/",
+   "title": "Montcoal at twilight, from Cigar Hill",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/service:afc:afc1999008:afc1999008_crf_tec02312/full/pct:12.5/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/service:afc:afc1999008:afc1999008_crf_tec02312/full/pct:12.5/0/default.jpg#h=350&w=512",
+    "https://tile.loc.gov/image-services/iiif/service:afc:afc1999008:afc1999008_crf_tec02312/full/pct:25/0/default.jpg#h=701&w=1024",
+    "https://tile.loc.gov/image-services/iiif/service:afc:afc1999008:afc1999008_crf_tec02312/full/pct:50/0/default.jpg#h=1402&w=2048",
+    "https://tile.loc.gov/image-services/iiif/service:afc:afc1999008:afc1999008_crf_tec02312/full/pct:100/0/default.jpg#h=2804&w=4096"
+   ],
+   "group": [
+    "cmns",
+    "tending-the-commons"
+   ],
+   "partof": [
+    "tending the commons: folklife and landscape in southern west virginia",
+    "american folklife center",
+    "coal river folklife collection",
+    "american memory"
+   ],
+   "date": "1995-05-01",
+   "dates": [
+    "1995-05"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Montcoal at twilight, from Cigar Hill",
+    "date": "19950500",
+    "created_published": [
+     "1995/05"
+    ],
+    "genre": [
+     "Photographs",
+     "Ethnography"
+    ],
+    "medium": [
+     "35 mm Color Slide"
+    ],
+    "source_collection": "Coal River Folklife Collection (AFC 1999/008)",
+    "rights": "No known restrictions on use or reproduction."
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/2019646562/",
+   "url": "https://www.loc.gov/item/2019646562/",
+   "title": "[Senator Bob Dole and Representative Newt Gingrich at a press conference on Medicare]",
+   "access_restricted": false,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/60000/60009_150px.jpg#h=28&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/60000/60009r.jpg#h=117&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/ppmsca/60000/60009v.jpg#h=188&w=1024"
+   ],
+   "group": [
+    "pp_other",
+    "catalog-split-09",
+    "catalog",
+    "prints-and-photographs-other",
+    "main-catalog-split-09"
+   ],
+   "partof": [
+    "catalog",
+    "prints and photographs division",
+    "prints & photographs online catalog (library of congress)"
+   ],
+   "date": "1995-05-04",
+   "dates": [
+    "1995-05-04",
+    "1995"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "[Senator Bob Dole and Representative Newt Gingrich at a press conference on Medicare]",
+    "date": "[4 May 1995]",
+    "created_published_date": "[4 May 1995]",
+    "created_published": "[4 May 1995]",
+    "genre": [
+     "Film negatives--Color--1990-2000"
+    ],
+    "medium": [
+     "5 photographs : color film negatives ; film width 35mm (roll format)"
+    ],
+    "medium_brief": "5 photographs :",
+    "formats": [
+     {
+      "link": "https://www.loc.gov/pictures/related/?fi=format&q=Film%20negatives--Color--1990-2000.",
+      "title": "Film negatives--Color--1990-2000."
+     }
+    ],
+    "part_of": "CQ Roll Call Photograph Collection",
+    "source_collection": [
+     "CQ Roll Call Photograph Collection"
+    ],
+    "rights_advisory": "No known restrictions on work by staff photographers. Other material may be restricted by copyright. Privacy and publicity rights may also apply. For information see: \"CQ Roll Call Photograph Collection\" https://www.loc.gov/rr/print/res/683_cqrc.html",
+    "rights_information": "No known restrictions on work by staff photographers. Other material may be restricted by copyright. Privacy and publicity rights may also apply. For information see: \"CQ Roll Call Photograph Collection\" https://www.loc.gov/rr/print/res/683_cqrc.html"
+   }
+  },
+  {
+   "id": "http://www.loc.gov/item/9999999999/",
+   "url": "http://www.loc.gov/item/9999999999/",
+   "title": "Mr. Addison Southard, 10/7/22",
+   "access_restricted": true,
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167_150px.jpg#h=150&w=123",
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167t.gif#h=150&w=123",
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167r.jpg#h=640&w=523",
+    "https://tile.loc.gov/storage-services/service/pnp/npcc/07100/07167v.jpg#h=1024&w=837"
+   ],
+   "group": [
+    "npco",
+    "catalog-split-04",
+    "catalog",
+    "national-photo-company",
+    "main-catalog-split-04",
+    "main-catalog"
+   ],
+   "partof": [
+    "prints and photographs division",
+    "national photo company collection",
+    "prints & photographs online catalog (library of congress)",
+    "catalog"
+   ],
+   "date": "1922-01-01",
+   "dates": [
+    "1922"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "item": {
+    "title": "Mr. Addison Southard, 10/7/22",
+    "date": "[19]22 October 7.",
+    "created_published_date": "[19]22 October 7.",
+    "created_published": "[19]22 October 7.",
+    "genre": [
+     "Glass negatives"
+    ],
+    "medium": [
+     "1 negative : glass ; 4 x 5 in. or smaller"
+    ],
+    "medium_brief": "1 negative :",
+    "formats": [
+     {
+      "link": "//www.loc.gov/pictures/related/?fi=format&q=Glass%20negatives.&co=npco",
+      "title": "Glass negatives."
+     }
+    ],
+    "part_of": "National Photo Company Collection (Library of Congress)",
+    "source_collection": [
+     "National Photo Company Collection (Library of Congress)"
+    ],
+    "rights_advisory": "No known restrictions on publication. For more information, see National Photo Company Collection - Rights and Restrictions Information https://www.loc.gov/rr/print/res/275_npco.html",
+    "rights_information": "No known restrictions on publication. For more information, see National Photo Company Collection - Rights and Restrictions Information https://www.loc.gov/rr/print/res/275_npco.html"
+   }
+  }
+ ]
+}

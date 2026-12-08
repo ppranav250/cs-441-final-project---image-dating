@@ -54,6 +54,8 @@ class DownloadConfig(_Strict):
 class LocConfig(_Strict):
     api_base: HttpUrl
     min_interval_s: float = Field(ge=0)
+    image_workers: int = Field(ge=1)
+    max_collection_share: float = Field(gt=0, le=1)
 
 
 class WikimediaConfig(_Strict):
