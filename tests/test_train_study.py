@@ -36,10 +36,12 @@ class FakeRunner:
         self.records: dict[str, dict[str, Any]] = {}
         self.calls: list[tuple[str, bool]] = []
         self.tests: list[str] = []
+        self.events: list[tuple[str, str]] = []
         self.fail = fail or set()
 
     def train(self, spec: RunSpec, *, keep_best: bool, timeout_s: float) -> dict[str, Any]:
         self.calls.append((spec.run_id, keep_best))
+        self.events.append(("train", spec.run_id))
         if spec.run_id in self.fail:
             raise RuntimeError("boom")
         record = {
@@ -52,6 +54,7 @@ class FakeRunner:
 
     def test(self, run_id: str) -> None:
         self.tests.append(run_id)
+        self.events.append(("test", run_id))
 
     def load(self, run_id: str) -> dict[str, Any] | None:
         return self.records.get(run_id)
@@ -96,6 +99,9 @@ def test_full_study_selects_val_best_and_tests_each_final_once(tmp_path: Path) -
     # Each spec trained once even when several phases ask for it.
     assert len(runner.calls) == len({rid for rid, _ in runner.calls})
     assert (tmp_path / "decisions.json").exists()
+    # Each final model is scored on test before the next final run starts.
+    order = [e for e in runner.events if e[1] in finals]
+    assert order == [(kind, rid) for rid in finals for kind in ("train", "test")]
 
 
 def test_lr_grid_extends_once_at_an_edge(tmp_path: Path) -> None:

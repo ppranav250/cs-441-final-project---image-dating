@@ -424,14 +424,19 @@ class Study:
                 self.decisions["final_runs"].append({"run_id": spec.run_id, "role": phase})
                 self.decisions["final_runs"] = _dedupe(self.decisions["final_runs"])
                 self.save()
+                self.test_finals([spec.run_id])  # results arrive as each model finishes
         return finished
 
     def test_finals(self, run_ids: Sequence[str]) -> None:
+        """Evaluate untested final runs on test; a failure is logged and retried later."""
         for run_id in run_ids:
             if self.runner.tested(run_id):
                 continue
             log.info("[test] %s", run_id)
-            self.runner.test(run_id)
+            try:
+                self.runner.test(run_id)
+            except Exception:
+                log.exception("test evaluation of %s failed", run_id)
 
     def execute(self) -> None:
         backbone = self.phase_backbone()
