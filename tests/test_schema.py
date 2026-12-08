@@ -22,6 +22,8 @@ def _record(photo_id: str) -> PhotoRecord:
         rights="No known restrictions on publication.",
         width=384,
         height=256,
+        source_width=3000,
+        source_height=2000,
         sha256="0" * 64,
         downloaded_at=PhotoRecord.now(),
     )
