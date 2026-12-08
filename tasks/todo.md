@@ -22,7 +22,18 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 - [x] **STOP: owner makes guesses** (100/100)
 
 ## Stage 3: Baselines
+- [x] Median year; CLIP ViT-B/32 + ridge / logistic (argmax, expected year); KNN; RF on pixel statistics
+- [x] Hyperparameters on val; each final baseline evaluated on test once
+
 ## Stage 4: Fine-tuning experiments
+- [x] Time one epoch per backbone and depth (`results/finetune/timing.json`)
+- [ ] Tune on a 25% decade-stratified subset, in priority order: backbone (with lr grid)
+      -> regression vs classification vs expected year -> depth -> grayscale augmentation
+- [ ] Final runs on all of train: selected config, other head and depths (required),
+      then grayscale toggle, learning curve 10/25/50%, other backbones (as time allows)
+- [ ] Each final model evaluated on test once (colour and grayscale)
+- [ ] **STOP: owner reviews baselines and study results**
+
 ## Stage 5: Results notebook
 - [ ] MAE, % within ±10 yr, decade accuracy; bootstrap 95% CIs; paired bootstrap between models
 - [ ] Models vs human guesses; error by decade; decade confusion matrix

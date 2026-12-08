@@ -21,3 +21,10 @@ Patterns learned from corrections, so the same mistake is not repeated.
 - Never keep a repo with a .venv inside an iCloud-synced folder
   (~/Documents, ~/Desktop): iCloud sets UF_HIDDEN on dot-directories and
   Python >= 3.12 skips hidden .pth files, silently breaking editable installs.
+- Commit messages describe the change itself; no project-stage labels
+  ("Stage 3 ...") and nothing from planning conversations.
+- Never run CPU-heavy work (torch CPU tests, feature extraction) while timing
+  or training on MPS: it starved kernel dispatch and halved ResNet-50
+  throughput in the timing pass. Measure on a quiet machine.
+- Do not set `channels_last` on MPS without measuring: it cut ResNet-50 and
+  ConvNeXt training throughput by about 2x.

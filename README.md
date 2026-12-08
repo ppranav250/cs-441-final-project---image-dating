@@ -49,10 +49,18 @@ Per decade, source and split: [`metadata/dataset_summary.csv`](metadata/dataset_
 
 ## Results
 
-_Pending. Models are selected on validation; each final model is evaluated on test once._
-
-Human baseline: one person, 100 test photos (stratified by decade, `results/human_baseline/`).
+Hyperparameters are selected on validation; each final model is evaluated on test once.
+Test set: 1,400 photos (100 per decade); the human baseline is one person on a fixed,
+decade-stratified 100 of them. CI: 95% bootstrap over photos.
 
 | Model | MAE (yr) [95% CI] | Within ±10 yr | Decade acc. |
 |---|---|---|---|
-| Human | 21.4 [17.8, 25.4] | 36% | 25% |
+| Human (100 photos) | 21.4 [17.8, 25.4] | 36% | 25% |
+| Median train year | 34.6 [33.6, 35.7] | 15% | 7% |
+| CLIP + ridge | 13.1 [12.5, 13.7] | 51% | 28% |
+| CLIP + logistic (argmax decade) | 11.9 [11.2, 12.8] | 64% | 47% |
+| CLIP + logistic (expected year) | 10.5 [9.9, 11.2] | 63% | 40% |
+| CLIP + KNN (k=5) | 11.6 [10.9, 12.2] | 60% | 38% |
+| Random forest, pixel statistics | 18.8 [17.9, 19.8] | 42% | 24% |
+
+Baselines: `results/baselines/`. Fine-tuned models: pending.
