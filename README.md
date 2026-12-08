@@ -96,3 +96,33 @@ Learning curve (selected configuration), test MAE by share of train: 10% 11.4 ·
   the depth chosen on the subset does not carry over.
 - ConvNeXt-T final run skipped: it needed ~171 min with 137 min left in the 10-hour budget.
 - Runs, predictions and selections: `results/finetune/` (`summary.csv`, `decisions.json`).
+
+### Analysis
+
+[`notebooks/results.ipynb`](notebooks/results.ipynb) reads the saved test predictions
+(tables in `results/analysis/`, figures in `results/figures/`).
+
+Paired bootstrap over test photos, selected model minus comparison (Holm-adjusted p
+across the four comparisons):
+
+| Comparison | Photos | Δ MAE (yr) [95% CI] | p | Δ within ±10 yr [95% CI] | p |
+|---|---|---|---|---|---|
+| CLIP, full fine-tuning | 1,400 | +0.45 [−0.01, +0.92] | 0.058 | −2.9 pts [−5.2, −0.5] | 0.020 |
+| CLIP, regression head | 1,400 | −0.77 [−1.14, −0.37] | < 0.001 | +5.4 pts [+3.0, +7.7] | < 0.001 |
+| Best baseline (CLIP + logistic) | 1,400 | −1.69 [−2.18, −1.21] | < 0.001 | +7.4 pts [+4.9, +9.9] | < 0.001 |
+| Human | 100 | −13.2 [−17.5, −9.1] | < 0.001 | +37 pts [+24, +49] | < 0.001 |
+
+- **Source and archive.** Decade-adjusted, LoC photos are dated 2.3 years better than
+  expected and Commons photos 2.2 years worse. Within LoC, 6 of the 12 largest
+  archives (mostly one photographer or studio) score 1–4 years better than LoC photos
+  of the same decades, with intervals excluding zero; LoC's mixed "high-demand" set
+  scores 4.5 worse. Predictions lean toward the archive's typical train year
+  (`pred = a + b·year + c·archive mean`: c = 0.13 [0.07, 0.48], resampling archives),
+  about as much as the frozen-CLIP baseline (0.12). Splits group look-alikes, not
+  archives, so part of the gain is archive recognition.
+- **Grayscale.** Gray copies of the test photos add 3.3 years of error to the
+  selected model (4.0 full fine-tuning, 4.3 ResNet-50) and 1.0 with grayscale
+  augmentation.
+- **Dates written in the photo.** Text recognition plus a check by eye found 19 test
+  photos with a legible year matching the label (`metadata/test_date_flags.csv`). The
+  selected model errs more on them (11.7 vs 8.8 years), so it does not read dates.

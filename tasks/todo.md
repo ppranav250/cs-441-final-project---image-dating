@@ -32,18 +32,29 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 - [x] Final runs on all of train: selected config, other head and depths (required),
       then grayscale toggle, learning curve 10/25/50%, other backbones (as time allows)
 - [x] Each final model evaluated on test once (colour and grayscale)
-- [ ] **STOP: owner reviews baselines and study results**
+- [x] **STOP: owner reviews baselines and study results** (approved)
 
 ## Stage 5: Results notebook
-- [ ] MAE, % within ±10 yr, decade accuracy; bootstrap 95% CIs; paired bootstrap between models
-- [ ] Models vs human guesses; error by decade; decade confusion matrix
-- [ ] Best/worst prediction gallery; grayscale-converted test results
-- [ ] Test error by source (LoC vs Commons) and by the largest collections, to check
-      whether models learn archive style rather than era
-      (LoC `collection` is an archive; Commons `collection` is a topical year
-      category, so archive-level analysis applies to LoC only)
-- [ ] Flag test photos with a date written in the image (mounts, captions) and report
-      model and human error with and without them
+Reads committed test predictions only; no model is evaluated on test again.
+- [x] `configs/analysis.yaml`: bootstrap settings, model registry, comparisons, OCR settings
+- [x] Paired bootstrap over test photos (MAE and within ±10 yr differences, 95% CI,
+      two-sided p, Holm-adjusted over the four comparisons): selected model vs full
+      fine-tune, vs regression head, vs best baseline by val (CLIP + logistic, expected
+      year), vs human guesses (on the 100 photos the human dated)
+- [x] MAE, % within ±10 yr, decade accuracy with bootstrap 95% CIs for every final model
+- [x] Models vs human guesses; error by decade; decade confusion matrix
+- [x] Best/worst prediction gallery (with source links); grayscale-converted test results
+- [x] Test error by source (LoC vs Commons) and by the largest LoC collections, against
+      the decade-matched expectation; regression of predicted year on true year and the
+      collection's train-mean year to test for archive-style shortcuts
+      (Commons `collection` is a topical year category, so this applies to LoC only)
+- [x] Date written in the image: Apple Vision text recognition on the 256 px test images
+      finds year-like numbers; each hit is checked by eye; `metadata/test_date_flags.csv`;
+      model and human error with and without a legible year matching the label
+- [x] `notebooks/results.ipynb` (executed, outputs committed); tables in `results/analysis/`,
+      figures in `results/figures/`
+- [x] README: paired tests, shortcut and date-in-image findings
+- [x] **STOP: owner reviews results notebook**
 
 ## Review
 
@@ -68,3 +79,14 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 - Every model is 3-5 years worse on grayscale copies of the test photos; grayscale
   augmentation narrows that (gray test MAE 10.1 vs 12.1) at ~0.2 years in colour.
   Stage 5 should check how much colour/tone carries the prediction.
+
+### Stage 5
+- Paired tests: selected beats regression, best baseline and human (Holm p < 0.001);
+  vs full fine-tuning MAE is not significantly different (+0.45, p = 0.058) but full
+  fine-tuning has more predictions within ±10 yr (p = 0.020).
+- Archive shortcut: decade-adjusted, LoC 2.3 yr better and Commons 2.2 yr worse than
+  expected; predictions lean toward the archive's train-mean year (c = 0.13
+  [0.07, 0.48]). Splits group look-alikes, not archives, so this is a known limit.
+- Written dates: OCR at upscales 1/2/4 found year-like text in 25 photos; by eye 19
+  show a legible year matching the label. Models err more on them (11.7 vs 8.8 yr),
+  so they do not read dates. OCR misses curved and tiny text (e.g. a coin's "1804").
