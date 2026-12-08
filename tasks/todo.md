@@ -9,12 +9,12 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 - [x] README with data-decision log
 
 ## Stage 1: Data
-- [ ] `scripts/01_download_loc.py`: LoC adapter (resumable, throttled)
-- [ ] `scripts/02_download_wikimedia.py`: Commons adapter (resumable, throttled)
-- [ ] `scripts/03_dedup.py`: exact (sha256) + CLIP/FAISS near-duplicate removal
-- [ ] `scripts/04_split.py`: train/val/test, 75–100 test per decade, leakage check
-- [ ] `scripts/05_preview_test.py`: contact sheet of 20 random test photos
-- [ ] Full download run; dataset counts in README
+- [x] `scripts/01_download_loc.py`: LoC adapter (resumable, throttled)
+- [x] `scripts/02_download_wikimedia.py`: Commons adapter (resumable, throttled)
+- [x] `scripts/03_dedup.py`: exact + CLIP near-duplicate removal (greedy, > 0.98)
+- [x] `scripts/04_split.py`: grouped split (look-alikes > 0.95 share a split), leakage check
+- [x] `scripts/05_preview_test.py`: contact sheet of 20 random test photos
+- [x] Full download run; dataset counts in README
 - [ ] **STOP: owner reviews counts and preview sheet**
 
 ## Stage 2: Human baseline tool
@@ -23,4 +23,14 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 ## Stage 5: Results notebook
 
 ## Review
-_Per-stage notes go here._
+
+### Stage 1
+- 41,471 photos downloaded (LoC 20,471; Commons 21,000); 41,306 after
+  de-duplication; 35,915 / 3,991 / 1,400 train/val/test, 100 test per decade.
+- CLIP ViT-B/32 cosine 0.95 links distinct photos from homogeneous series
+  (e.g. one photographer's yacht series); sampled pairs above 0.98 were true
+  duplicates. Hence two thresholds: 0.98 removes, 0.95 groups within a split.
+- Known residue: a few distinct yacht photos sit at 0.981-0.984 and are removed
+  as duplicates (~5 photos).
+- Risk for Stage 4: some decades lean on a few collections (e.g. 1950s
+  architecture/fashion); watch for collection shortcuts in error analysis.

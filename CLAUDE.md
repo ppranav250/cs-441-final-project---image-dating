@@ -1,16 +1,16 @@
 # Project guide for coding agents
 
 CS 441 final project: estimate the year (1860–1999) a historical photo was taken.
-The README is the source of truth for data decisions, dataset counts and results.
+The README records data decisions, dataset counts and results; keep it short.
 
 ## Ground rules
 
-- **Stages are gated.** Work happens in stages (see README "Status"); the owner
+- **Stages are gated.** Work happens in stages (see `tasks/todo.md`); the owner
   reviews each one before the next begins. Do not start a later stage unasked.
 - **Test set discipline.** Select every hyperparameter on validation. Each final
   model touches the test set once; log that run in the README.
 - **Log data decisions.** Anything that changes which photos are included or how
-  they are labelled gets a numbered row in README "Data decisions", plus its
+  they are labelled gets a one-line numbered row in README "Data", plus its
   value in `configs/*.yaml` (no magic numbers in code).
 - **No personal information** anywhere in the repo: no emails, names, local
   absolute paths, tokens. The HTTP contact is the repository URL.

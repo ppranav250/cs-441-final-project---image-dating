@@ -15,3 +15,9 @@ Patterns learned from corrections, so the same mistake is not repeated.
   commit, check `git ls-files` against the source tree.
 - torch and faiss-cpu each bundle libomp on macOS; loading both in one process
   aborts (OMP Error #15). Keep FAISS code paths free of torch imports.
+- Quote provider rate limits from their current docs, never from memory: the
+  LoC limit is 20 req/min (1 h block), not the "20 req / 10 s" first written
+  into the config. Adapters should enforce the published limit as a floor.
+- Never keep a repo with a .venv inside an iCloud-synced folder
+  (~/Documents, ~/Desktop): iCloud sets UF_HIDDEN on dot-directories and
+  Python >= 3.12 skips hidden .pth files, silently breaking editable installs.
