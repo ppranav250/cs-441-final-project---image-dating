@@ -15,12 +15,24 @@ Deadline: Sun Dec 13 2026, 11:59 pm. Each stage stops for owner review.
 - [x] `scripts/04_split.py`: grouped split (look-alikes > 0.95 share a split), leakage check
 - [x] `scripts/05_preview_test.py`: contact sheet of 20 random test photos
 - [x] Full download run; dataset counts in README
-- [ ] **STOP: owner reviews counts and preview sheet**
+- [x] **STOP: owner reviews counts and preview sheet** (approved)
 
 ## Stage 2: Human baseline tool
+- [ ] Local page: 100 test photos one at a time, no metadata, year guesses saved to CSV
+- [ ] **STOP: owner makes guesses**
+
 ## Stage 3: Baselines
 ## Stage 4: Fine-tuning experiments
 ## Stage 5: Results notebook
+- [ ] MAE, % within ±10 yr, decade accuracy; bootstrap 95% CIs; paired bootstrap between models
+- [ ] Models vs human guesses; error by decade; decade confusion matrix
+- [ ] Best/worst prediction gallery; grayscale-converted test results
+- [ ] Test error by source (LoC vs Commons) and by the largest collections, to check
+      whether models learn archive style rather than era
+      (LoC `collection` is an archive; Commons `collection` is a topical year
+      category, so archive-level analysis applies to LoC only)
+- [ ] Flag test photos with a date written in the image (mounts, captions) and report
+      model and human error with and without them
 
 ## Review
 
