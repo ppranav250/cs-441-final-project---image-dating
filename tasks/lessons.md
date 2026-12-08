@@ -26,3 +26,10 @@ Patterns learned from corrections, so the same mistake is not repeated.
   throughput in the timing pass. Measure on a quiet machine.
 - Do not set `channels_last` on MPS without measuring: it cut ResNet-50 and
   ConvNeXt training throughput by about 2x.
+- Never judge an annotation (legibility, match, quality) with the label in view:
+  an unblinded pass flagged 19 written dates where two blind readers found 15.
+  Hide labels and model outputs, and use two independent readers.
+- Check a new interval's calibration by simulating a null before reporting it:
+  a cluster bootstrap with one dominant cluster rejected 10.5% at the 5% level.
+- Have a fresh reviewer, given code and data but not the conclusions, check the
+  analysis before it is reported; self-review missed two overclaims.
