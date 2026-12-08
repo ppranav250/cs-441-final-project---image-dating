@@ -1,0 +1,55 @@
+# Stage 3 baselines (scripts/07_baselines.py). Every model is fit on train only;
+# every value below that is a list is a grid searched on val (lowest val MAE
+# wins; ties go to the earlier grid entry). Each selected model is scored on
+# test exactly once.
+
+seed: 441
+
+# Upper bound on CPU parallelism everywhere: BLAS threads, random-forest jobs
+# and image-statistics worker processes.
+n_jobs: 4
+
+# Clip every year prediction to [labels.min_year, labels.max_year] from
+# configs/data.yaml (the label range is known a priori).
+clip_to_label_range: true
+
+ridge:
+  # Ridge on standardised CLIP embeddings -> year.
+  alphas: [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+
+logistic:
+  # Multinomial logistic regression (lbfgs, L2) on standardised CLIP
+  # embeddings -> 14 decade classes. C is selected separately per decoder.
+  cs: [0.0001, 0.001, 0.01, 0.1, 1.0]
+  max_iter: 2000
+  tol: 0.0001
+  # A decade class decodes to start + this offset (the midpoint of the integer
+  # years start..start+9).
+  decade_midpoint_offset: 4.5
+
+knn:
+  # Cosine similarity on the L2-normalised embeddings; prediction is the
+  # (similarity-weighted) mean year of the k most similar train photos.
+  ks: [1, 3, 5, 10, 20, 50, 100, 200]
+  weightings: [uniform, similarity]
+  chunk_size: 1024          # query rows per similarity matmul (memory bound)
+
+random_forest:
+  # Regression forest on per-image pixel statistics -> year.
+  n_estimators: 300
+  max_depths: [8, 16, null]   # null = grow until leaves reach min_samples_leaf
+  # Smaller leaves won on val (5 < 20 < 50 in a first sweep). Leaves of 1
+  # photo are left out for memory: a fully grown 300-tree forest is ~1 GB.
+  min_samples_leafs: [2, 5, 20]
+  max_features: 0.5           # fraction of features tried at each split
+
+image_stats:
+  # Per-image statistics cache, data/cache/image_stats.csv (keyed by photo id).
+  chunksize: 64               # images per task sent to a worker process
+  checkpoint_every: 4096      # rows computed between atomic cache writes
+
+bootstrap:
+  # Percentile bootstrap over test photos for the MAE confidence interval.
+  n_resamples: 10000
+  level: 0.95
+  seed: 441

@@ -141,3 +141,93 @@ class HumanBaselineConfig(_Strict):
 def load_human_baseline_config(path: Path | None = None) -> HumanBaselineConfig:
     """Load and validate ``configs/human_baseline.yaml`` (or an explicit path)."""
     return HumanBaselineConfig.model_validate(load_yaml(path or CONFIG_DIR / "human_baseline.yaml"))
+
+KnnWeighting = Literal["uniform", "similarity"]
+
+
+def _check_grid(name: str, values: tuple[float, ...], *, positive: bool = True) -> None:
+    if len(set(values)) != len(values):
+        raise ValueError(f"{name} contains duplicates: {values}")
+    if positive and any(v <= 0 for v in values):
+        raise ValueError(f"{name} values must be > 0: {values}")
+
+
+class RidgeGridConfig(_Strict):
+    alphas: tuple[float, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> RidgeGridConfig:
+        _check_grid("ridge.alphas", self.alphas)
+        return self
+
+
+class LogisticGridConfig(_Strict):
+    cs: tuple[float, ...] = Field(min_length=1)
+    max_iter: int = Field(gt=0)
+    tol: float = Field(gt=0)
+    decade_midpoint_offset: float = Field(ge=0, lt=10)
+
+    @model_validator(mode="after")
+    def _check(self) -> LogisticGridConfig:
+        _check_grid("logistic.cs", self.cs)
+        return self
+
+
+class KnnGridConfig(_Strict):
+    ks: tuple[int, ...] = Field(min_length=1)
+    weightings: tuple[KnnWeighting, ...] = Field(min_length=1)
+    chunk_size: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _check(self) -> KnnGridConfig:
+        _check_grid("knn.ks", tuple(float(k) for k in self.ks))
+        if len(set(self.weightings)) != len(self.weightings):
+            raise ValueError(f"knn.weightings contains duplicates: {self.weightings}")
+        return self
+
+
+class ForestGridConfig(_Strict):
+    n_estimators: int = Field(gt=0)
+    max_depths: tuple[int | None, ...] = Field(min_length=1)
+    min_samples_leafs: tuple[int, ...] = Field(min_length=1)
+    max_features: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> ForestGridConfig:
+        if len(set(self.max_depths)) != len(self.max_depths):
+            raise ValueError(f"random_forest.max_depths contains duplicates: {self.max_depths}")
+        if any(d is not None and d < 1 for d in self.max_depths):
+            raise ValueError("random_forest.max_depths must be >= 1 or null")
+        _check_grid("random_forest.min_samples_leafs", tuple(map(float, self.min_samples_leafs)))
+        return self
+
+
+class ImageStatsConfig(_Strict):
+    chunksize: int = Field(gt=0)
+    checkpoint_every: int = Field(gt=0)
+
+
+class BootstrapConfig(_Strict):
+    n_resamples: int = Field(gt=0)
+    level: float = Field(gt=0, lt=1)
+    seed: int
+
+
+class BaselinesConfig(_Strict):
+    """``configs/baselines.yaml``: the Stage 3 baselines."""
+
+    seed: int
+    n_jobs: int = Field(ge=1)
+    clip_to_label_range: bool
+    ridge: RidgeGridConfig
+    logistic: LogisticGridConfig
+    knn: KnnGridConfig
+    random_forest: ForestGridConfig
+    image_stats: ImageStatsConfig
+    bootstrap: BootstrapConfig
+
+
+@lru_cache(maxsize=4)
+def load_baselines_config(path: Path | None = None) -> BaselinesConfig:
+    """Load and validate ``configs/baselines.yaml`` (or an explicit path)."""
+    return BaselinesConfig.model_validate(load_yaml(path or CONFIG_DIR / "baselines.yaml"))

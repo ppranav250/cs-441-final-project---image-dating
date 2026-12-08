@@ -26,6 +26,7 @@ CACHE_DIR = DATA_DIR / "cache"  # raw API responses, resumable-download state
 EMBEDDINGS_DIR = DATA_DIR / "embeddings"  # CLIP features (.npy) keyed by photo id
 
 HUMAN_BASELINE_DIR = RESULTS_DIR / "human_baseline"  # Stage 2 human baseline outputs
+BASELINES_DIR = RESULTS_DIR / "baselines"  # Stage 3 baseline outputs
 
 
 def image_path(source: str, photo_id: str) -> Path:
