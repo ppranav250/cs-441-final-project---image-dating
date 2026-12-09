@@ -106,8 +106,13 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _brief(metrics: dict[str, dict[str, float]]) -> str:
-    return ", ".join(f"{k} MAE {v['mae']:.2f}" for k, v in metrics.items() if "gray" not in k)
+def _brief(metrics: dict[str, object]) -> str:
+    """Test MAE of each decoder on the colour photos, e.g. ``expected MAE 8.85``."""
+    return ", ".join(
+        f"{k} MAE {v['mae']:.2f}"
+        for k, v in metrics.items()
+        if isinstance(v, dict) and "mae" in v and not k.endswith("_gray")
+    )
 
 
 if __name__ == "__main__":
