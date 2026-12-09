@@ -33,6 +33,7 @@ every photo with its source URL, date text, label, rights and split.
 | D8 | Duplicates (identical bytes, or CLIP ViT-B/32 cosine > 0.98) removed, one kept. |
 | D9 | Look-alikes (cosine > 0.95) kept but never split across train/val/test; groups > 5 are train-only. |
 | D10 | Per decade: test = min(100, 25%), val = 10% of the rest, remainder train. |
+| D11 | Held-out-archive runs only: LoC collections split into 2 folds with even decade mixes; each run drops one fold's train and val photos (test unchanged). |
 
 ### Counts
 
@@ -93,7 +94,10 @@ Learning curve (selected configuration), test MAE by share of train: 10% 11.4 ·
 50% 9.6 · 100% 8.9.
 
 - On all of train, full fine-tuning beats last block on validation (8.37 vs 8.96):
-  the depth chosen on the subset does not carry over.
+  the depth chosen on the subset does not carry over. Retrained with five seeds each
+  (`scripts/11_robustness.py`), it also wins on test: MAE 8.31 ± 0.08 vs 8.89 ± 0.06,
+  difference 0.58 [0.48, 0.68] (Welch t over seeds). The selection stands as made on
+  validation.
 - ConvNeXt-T final run skipped: it needed ~171 min with 137 min left in the 10-hour budget.
 - Runs, predictions and selections: `results/finetune/` (`summary.csv`, `decisions.json`).
 
@@ -115,14 +119,19 @@ across the four comparisons):
 - **Source and archive.** LoC photos are dated 4.6 years better than Commons photos
   of the same decades [2.5, 6.8] (resampled by collection). The frozen-CLIP baseline
   shows the same gap (4.6) and the median-year predictor 0.7, so fine-tuning does not
-  create it; archive style, era cues shared within an archive (process, print format)
-  and noisier Commons labels are not separable here. Within LoC, 5 of the 12 largest
-  archives score 3.5–6.2 years better than other LoC photos of the same decades
+  create it (held-out archives below show where it comes from). Within LoC, 5 of the
+  12 largest archives score 3.5–6.2 years better than other LoC photos of the same decades
   (per-archive intervals, uncorrected); the mixed "high-demand" set scores 6.1 worse.
   Predictions lean toward the archive's typical train year (c = 0.13; 0.11–0.35
   leaving out any one archive), but the jackknife interval [−0.31, 0.57] includes
-  zero. Splits group look-alikes, not archives; measuring an archive shortcut needs
-  held-out archives.
+  zero.
+- **Held-out archives.** The selected configuration was retrained without each half of
+  the LoC archives (D11; five seeds per half). On LoC test photos, models that never saw
+  the photo's archive err 13.6 years vs 6.2 for models with the same amount of data that
+  did: +7.4 [5.1, 10.1] (resampled by collection). The LoC advantage over Commons flips
+  to 2.4 years worse [−0.4, 4.8]: it comes from knowing the archive (its style or its
+  typical years), not from general era cues. Test MAE overstates accuracy on photos
+  from archives outside the training data.
 - **Grayscale.** Gray copies of the test photos add 3.3 years of error to the
   selected model (4.0 full fine-tuning, 4.3 ResNet-50) and 1.0 with grayscale
   augmentation.

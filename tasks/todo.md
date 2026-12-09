@@ -56,6 +56,15 @@ Reads committed test predictions only; no model is evaluated on test again.
 - [x] README: paired tests, shortcut and date-in-image findings
 - [x] **STOP: owner reviews results notebook**
 
+## Stage 6: Seed and held-out archive runs
+- [x] Selected and full fine-tuning configurations retrained with four more seeds each;
+      each final run tested once (`scripts/11_robustness.py`)
+- [x] LoC collections split into two folds with even decade mixes; selected configuration
+      retrained without each fold's train and val photos, five seeds per fold
+- [x] Notebook sections 10–11 (seed spread; unseen vs seen archive error, source gap)
+- [x] README: D11, seed spread, held-out archive finding
+- [ ] **STOP: owner reviews seed and held-out archive results**
+
 ## Review
 
 ### Stage 1
@@ -95,3 +104,13 @@ Reads committed test predictions only; no model is evaluated on test again.
   (4 marginal calls dropped). No sign models read dates.
 - An independent review of the analysis code found the estimator and overclaim
   issues above; all fixed and covered by tests.
+
+### Stage 6
+- Seeds (5 each, test MAE): selected 8.89 ± 0.06, full fine-tuning 8.31 ± 0.08; full
+  wins by 0.58 [0.48, 0.68] (Welch t). The single-seed paired test (+0.45, p = 0.058)
+  understated a consistent gap. Selection unchanged: it was made on validation.
+- Held-out archives: on LoC test photos, unseen-archive models err 13.6 yr vs 6.2 for
+  seen-archive models with as much data (+7.4 [5.1, 10.1], by collection). The LoC
+  advantage over Commons (−4.9 excess) flips to +2.4: it is archive-specific.
+- The first launch crashed after run 1 on a log line reading a non-metric field of the
+  test metrics file; fixed and resumed without retraining.
