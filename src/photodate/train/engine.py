@@ -41,8 +41,10 @@ from photodate.train.data import (
     BatchLoader,
     EvalTransform,
     TrainTransform,
+    load_photos,
     load_split,
     stratified_subset,
+    without_fold,
 )
 from photodate.train.models import (
     YearCodec,
@@ -289,18 +291,25 @@ class Engine:
         return record
 
     def _setup(self, spec: RunSpec) -> _Run:
-        seed_everything(self.cfg.seed)
         cfg = self.cfg
-        train = stratified_subset(
-            load_split("train", self.photos_csv), spec.train_fraction, cfg.seed
-        )
+        seed = cfg.seed if spec.seed is None else spec.seed
+        seed_everything(seed)
+        train = stratified_subset(load_split("train", self.photos_csv), spec.train_fraction, seed)
         val = load_split("val", self.photos_csv)
+        if spec.holdout_fold is not None:
+            rob = cfg.robustness
+            photos = load_photos(self.photos_csv)
+            args = (photos, rob.holdout_source, rob.holdout_folds, spec.holdout_fold)
+            train, val = without_fold(train, *args), without_fold(val, *args)
+            log.info(
+                "holdout fold %d: %d train, %d val photos", spec.holdout_fold, len(train), len(val)
+            )
         model, bcfg = self._model(spec)
         optimiser = torch.optim.AdamW(
             param_groups(model, spec.lr, spec.head_lr, cfg.optimizer.weight_decay)
         )
         loader = self._loader(
-            train["path"].tolist(), train=True, grayscale=spec.grayscale_aug, seed=cfg.seed
+            train["path"].tolist(), train=True, grayscale=spec.grayscale_aug, seed=seed
         )
         if len(loader) == 0:
             raise ValueError(f"{len(train)} training images is less than one batch")

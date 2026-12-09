@@ -58,6 +58,56 @@ def stratified_subset(table: pd.DataFrame, fraction: float, seed: int) -> pd.Dat
     return table.loc[np.sort(np.concatenate(keep))].reset_index(drop=True)
 
 
+def archive_folds(photos: pd.DataFrame, source: str, n_folds: int) -> pd.Series:
+    """Fold (0 .. n_folds-1) of each of ``source``'s collections, indexed by collection.
+
+    Collections go largest first to the fold whose per-decade photo counts stay
+    most even (smallest sum of squares), so the folds hold similar eras and each
+    model trained without one fold sees a similar amount of data.
+    """
+    if n_folds < 2:
+        raise ValueError(f"n_folds must be >= 2, got {n_folds}")
+    rows = photos[photos["source"] == source]
+    counts = rows.pivot_table(
+        index="collection", columns="decade", values="id", aggfunc="count", fill_value=0
+    )
+    if len(counts) < n_folds:
+        raise ValueError(f"{source} has {len(counts)} collections, fewer than {n_folds} folds")
+    sizes = counts.sum(axis=1)
+    order = sorted(counts.index, key=lambda c: (-int(sizes[c]), str(c)))
+    totals = np.zeros((n_folds, counts.shape[1]))
+    folds: dict[str, int] = {}
+    for collection in order:
+        row = counts.loc[collection].to_numpy(dtype=float)
+        fold = int(np.argmin([((totals[f] + row) ** 2).sum() for f in range(n_folds)]))
+        totals[fold] += row
+        folds[collection] = fold
+    return pd.Series(folds, name="fold").rename_axis("collection").sort_index()
+
+
+def without_fold(
+    table: pd.DataFrame, photos: pd.DataFrame, source: str, n_folds: int, fold: int
+) -> pd.DataFrame:
+    """``table`` minus the photos of ``source``'s collections in ``fold``."""
+    if not 0 <= fold < n_folds:
+        raise ValueError(f"fold must be in [0, {n_folds}), got {fold}")
+    folds = archive_folds(photos, source, n_folds)
+    held = photos[(photos["source"] == source) & photos["collection"].map(folds).eq(fold)]
+    drop = pd.MultiIndex.from_frame(held[["source", "id"]])
+    keep = ~pd.MultiIndex.from_frame(table[["source", "id"]]).isin(drop)
+    return table[keep].reset_index(drop=True)
+
+
+def load_photos(photos_csv: Path | None = None) -> pd.DataFrame:
+    """The columns of ``metadata/photos.csv`` that archive folds need."""
+    path = photos_csv or paths.METADATA_DIR / "photos.csv"
+    return pd.read_csv(
+        path,
+        usecols=["id", "source", "collection", "decade", "split"],
+        dtype={"id": str, "source": str, "collection": str},
+    )
+
+
 # --- transforms -------------------------------------------------------------------
 
 

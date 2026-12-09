@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,7 @@ import torch
 from PIL import Image
 
 from photodate import paths
-from photodate.config import BackboneConfig, load_data_config, load_train_config
+from photodate.config import BackboneConfig, RobustnessConfig, load_data_config, load_train_config
 from photodate.train import engine as engine_mod
 from photodate.train.engine import Engine, StudyPaths
 from photodate.train.spec import RunSpec
@@ -41,6 +42,7 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Engine, Stud
                     {
                         "id": pid,
                         "source": "t",
+                        "collection": f"c{len(rows) % 4}",
                         "year": decade + 4.5,
                         "decade": decade,
                         "split": split,
@@ -55,6 +57,13 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Engine, Stud
             "eval_batch_size": 16,
             "loader_threads": 2,
             "prefetch_batches": 2,
+            "robustness": RobustnessConfig(
+                base_runs={"a": "x"},
+                extra_seeds=(1,),
+                holdout_run="a",
+                holdout_source="t",
+                holdout_folds=2,
+            ),
             "backbones": {
                 "resnet50": BackboneConfig(
                     timm_name="resnet18", last_block=("layer4",), lr_grid=(1e-3,)
@@ -124,3 +133,14 @@ def test_lr_schedule_warms_up_then_decays() -> None:
     factors = [engine_mod.lr_factor(s, 100, 10) for s in range(101)]
     assert factors[9] == pytest.approx(1.0) and factors[100] == pytest.approx(0.0)
     assert all(a >= b for a, b in itertools.pairwise(factors[10:]))
+
+
+def test_holdout_fold_drops_its_archives_from_train_and_val(
+    setup: tuple[Engine, StudyPaths],
+) -> None:
+    engine, sp = setup
+    spec = replace(SPEC, epochs=1, seed=7, holdout_fold=0)
+    record = engine.train(spec, keep_best=False)
+    assert record["spec"]["holdout_fold"] == 0 and record["spec"]["seed"] == 7
+    assert record["train_images"] == 14 * 4 // 2  # two of four collections left out
+    assert len(pd.read_csv(sp.val_predictions(spec.run_id))) == 14

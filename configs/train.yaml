@@ -53,3 +53,16 @@ study:
   timing_warmup_steps: 5
   timing_steps: 30
   retries: 1              # a failed run resumes from its last checkpoint once
+
+robustness:
+  # Training-seed spread: each base run is retrained with each extra seed (the
+  # study used `seed`). Held-out archives: `holdout_source`'s collections are
+  # split into folds with even per-decade counts, and `holdout_run` is retrained
+  # without each fold's train and val photos, with `seed` and each extra seed.
+  base_runs:
+    selected: clip_vitb32-classification-last_block-lr1e-04-hlr1e-03-f1-e6
+    full_finetune: clip_vitb32-classification-full-lr1e-05-hlr1e-04-f1-e6
+  extra_seeds: [442, 443, 444, 445]
+  holdout_run: selected
+  holdout_source: loc
+  holdout_folds: 2

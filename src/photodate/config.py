@@ -187,6 +187,24 @@ class StudyConfig(_Strict):
     retries: int = Field(ge=0)
 
 
+class RobustnessConfig(_Strict):
+    """Extra final runs: training-seed spread and held-out archives."""
+
+    base_runs: dict[str, str]  # name -> run id of a finished final run
+    extra_seeds: tuple[int, ...]
+    holdout_run: str
+    holdout_source: str
+    holdout_folds: int = Field(ge=2)
+
+    @model_validator(mode="after")
+    def _check(self) -> RobustnessConfig:
+        if self.holdout_run not in self.base_runs:
+            raise ValueError(f"holdout_run {self.holdout_run!r} is not in base_runs")
+        if len(set(self.extra_seeds)) != len(self.extra_seeds):
+            raise ValueError("extra_seeds has duplicates")
+        return self
+
+
 class TrainConfig(_Strict):
     """``configs/train.yaml``: the Stage 4 fine-tuning study."""
 
@@ -202,6 +220,7 @@ class TrainConfig(_Strict):
     regression: RegressionConfig
     backbones: dict[Backbone, BackboneConfig]
     study: StudyConfig
+    robustness: RobustnessConfig
 
 
 @lru_cache(maxsize=4)

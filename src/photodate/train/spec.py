@@ -31,6 +31,8 @@ class RunSpec:
     epochs: int
     train_fraction: float
     grayscale_aug: bool = False
+    seed: int | None = None  # None: the config seed
+    holdout_fold: int | None = None  # train without this fold's archives
 
     def __post_init__(self) -> None:
         if self.head not in DECODERS:
@@ -43,6 +45,8 @@ class RunSpec:
             raise ValueError("learning rates must be positive and epochs >= 1")
         if not 0 < self.train_fraction <= 1:
             raise ValueError("train_fraction must be in (0, 1]")
+        if self.holdout_fold is not None and self.holdout_fold < 0:
+            raise ValueError("holdout_fold must be >= 0")
 
     @property
     def run_id(self) -> str:
@@ -50,6 +54,10 @@ class RunSpec:
 
         >>> RunSpec("resnet50", "regression", "full", 1e-4, 1e-3, 6, 1.0).run_id
         'resnet50-regression-full-lr1e-04-hlr1e-03-f1-e6'
+        >>> RunSpec(
+        ...     "resnet50", "regression", "full", 1e-4, 1e-3, 6, 1.0, seed=7, holdout_fold=1
+        ... ).run_id
+        'resnet50-regression-full-lr1e-04-hlr1e-03-f1-e6-s7-ho1'
         """
         parts = [
             self.backbone,
@@ -62,6 +70,10 @@ class RunSpec:
         ]
         if self.grayscale_aug:
             parts.append("gray")
+        if self.seed is not None:
+            parts.append(f"s{self.seed}")
+        if self.holdout_fold is not None:
+            parts.append(f"ho{self.holdout_fold}")
         return "-".join(parts).replace("+", "")
 
     @property
