@@ -49,6 +49,22 @@ models:
     path: baselines/test_predictions.csv
     column: pred_median
     label: "Median train year"
+  ridge:
+    path: baselines/test_predictions.csv
+    column: pred_clip_ridge
+    label: "CLIP + ridge"
+  logistic_argmax:
+    path: baselines/test_predictions.csv
+    column: pred_clip_logistic_argmax
+    label: "CLIP + logistic, argmax decade"
+  knn:
+    path: baselines/test_predictions.csv
+    column: pred_clip_knn
+    label: "CLIP + KNN (k=5)"
+  pixel_rf:
+    path: baselines/test_predictions.csv
+    column: pred_stats_rf
+    label: "Random forest, pixel statistics"
   human:
     path: human_baseline/guesses.csv
     column: guess_year
