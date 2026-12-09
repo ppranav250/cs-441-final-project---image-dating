@@ -244,3 +244,111 @@ def test_extremes(setup: tuple[AnalysisConfig, pd.DataFrame, pd.DataFrame]) -> N
     assert err[best].max() <= err.drop(best).min()
     assert err[worst].min() >= err.drop(worst).max()
     assert A.extremes(frame, "human", 2)[0][0] in frame.index[frame["human"].notna()]
+
+
+# Seed spread and held-out archives
+
+FOLDS = pd.Series({"c0": 0, "c2": 0, "c4": 0, "c1": 1, "c3": 1, "c5": 1}, name="fold")
+
+
+def _write(tmp: Path, test: pd.DataFrame, run_id: str, noise: np.ndarray) -> None:
+    d = tmp / "ft"
+    d.mkdir(exist_ok=True)
+    pd.DataFrame(
+        {"id": test.index, "year": test["year"], "pred_expected": test["year"] + noise}
+    ).to_csv(d / f"{run_id}.csv", index=False)
+
+
+@pytest.fixture
+def world(tmp_path: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, object]:
+    photos = _photos()
+    photos["source"] = "loc"  # every collection belongs to a fold
+    test = photos[photos["split"] == "test"].set_index("id")
+    rng = np.random.default_rng(3)
+    n = len(test)
+    cfg = _cfg(
+        {
+            "sel": {"path": "ft/sel.csv", "column": "pred_expected", "label": "S"},
+            "full": {"path": "ft/full.csv", "column": "pred_expected", "label": "F"},
+        }
+    )
+    _write(tmp_path, test, "sel", rng.normal(0, 4, n))
+    _write(tmp_path, test, "full", rng.normal(0, 6, n))
+    rows = []
+    for seed in (1, 2):
+        _write(tmp_path, test, f"sel-s{seed}", rng.normal(0, 4, n))
+        _write(tmp_path, test, f"full-s{seed}", rng.normal(0, 6, n))
+        rows += [{"base": "sel", "seed": seed, "fold": pd.NA, "run_id": f"sel-s{seed}"}]
+        rows += [{"base": "full", "seed": seed, "fold": pd.NA, "run_id": f"full-s{seed}"}]
+    fold = test["collection"].map(FOLDS).to_numpy()
+    for seed in (0, 1, 2):
+        for f in (0, 1):
+            # 3 years worse on the left-out fold's photos, otherwise like "sel"
+            noise = rng.normal(0, 4, n) + np.where(fold == f, 3.0, 0.0) * rng.choice([-1, 1], n)
+            run_id = f"sel-s{seed}-ho{f}"
+            _write(tmp_path, test, run_id, noise)
+            rows.append({"base": "sel", "seed": seed, "fold": f, "run_id": run_id})
+    runs = A.run_table(cfg, pd.DataFrame(rows), study_seed=0)
+    preds = A.load_run_predictions(test, runs, cfg, tmp_path)
+    return test, runs, preds, cfg
+
+
+def test_run_table_adds_base_runs(world: tuple) -> None:  # type: ignore[type-arg]
+    _, runs, preds, _ = world
+    assert list(runs["run_id"][:2]) == ["sel", "full"]
+    assert runs["fold"].notna().sum() == 6 and preds.shape[1] == len(runs)
+
+
+def test_load_run_predictions_rejects_missing_photos(world: tuple, tmp_path: Path) -> None:  # type: ignore[type-arg]
+    test, runs, _, cfg = world
+    table = pd.read_csv(tmp_path / "ft" / "sel.csv").iloc[1:]
+    table.to_csv(tmp_path / "ft" / "sel.csv", index=False)
+    with pytest.raises(ValueError, match="cover"):
+        A.load_run_predictions(test, runs, cfg, tmp_path)
+
+
+def test_seed_spread_and_summary(world: tuple) -> None:  # type: ignore[type-arg]
+    test, runs, preds, _ = world
+    spread = A.seed_spread(test, preds, runs)
+    assert len(spread) == 6 and set(spread["seed"]) == {0, 1, 2}
+    out = A.seed_summary(spread, "sel", "full", 0.95).set_index("base")
+    assert out.loc["sel", "seeds"] == 3
+    assert out.loc["sel", "mae_diff_vs_full"] < 0  # sd 4 beats sd 6
+    assert (
+        out.loc["sel", "diff_low"]
+        < out.loc["sel", "mae_diff_vs_full"]
+        < out.loc["sel", "diff_high"]
+    )
+    assert np.isnan(out.loc["full", "p_value"])
+
+
+def test_holdout_errors_assign_unseen_and_seen_models(world: tuple) -> None:  # type: ignore[type-arg]
+    test, runs, preds, _ = world
+    errs = A.holdout_errors(test, preds, runs, FOLDS, "loc")
+    photo = errs.index[0]
+    f = int(errs.loc[photo, "fold"])
+    year = test.loc[photo, "year"]
+    unseen = np.mean([abs(preds.loc[photo, f"sel-s{s}-ho{f}"] - year) for s in (0, 1, 2)])
+    seen = np.mean([abs(preds.loc[photo, f"sel-s{s}-ho{1 - f}"] - year) for s in (0, 1, 2)])
+    full = np.mean([abs(preds.loc[photo, r] - year) for r in ("sel", "sel-s1", "sel-s2")])
+    assert errs.loc[photo, ["err_unseen", "err_seen", "err_full"]].tolist() == pytest.approx(
+        [unseen, seen, full]
+    )
+    diff, low, high = A.cluster_mean_diff(
+        errs["err_unseen"], errs["err_seen"], errs["collection"], BOOT
+    )
+    assert 0 < low < diff < high  # the planted penalty (about 0.9 years of MAE)
+
+
+def test_holdout_errors_needs_every_fold(world: tuple) -> None:  # type: ignore[type-arg]
+    test, runs, preds, _ = world
+    with pytest.raises(ValueError, match="every fold"):
+        A.holdout_errors(test, preds, runs[runs["fold"].ne(1).fillna(True)], FOLDS, "loc")
+
+
+def test_decade_adjusted_accepts_errors(world: tuple) -> None:  # type: ignore[type-arg]
+    test, _, preds, _ = world
+    frame = test.assign(pred=preds["sel"], err=(preds["sel"] - test["year"]).abs())
+    by_pred = A.decade_adjusted(frame, "pred", "collection", BOOT)
+    by_err = A.decade_adjusted(frame, "err", "collection", BOOT, errors=True)
+    pd.testing.assert_frame_equal(by_pred, by_err)
